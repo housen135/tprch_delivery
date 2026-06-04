@@ -1,0 +1,6 @@
+{
+  "name": "火炬AI大模型",
+  "description": "服务于科技创新的AI生态应用平台，匹配企业、技术、场景、人才、第三方机构等，赋能全球科技创新。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
