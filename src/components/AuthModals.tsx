@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ShieldAlert, Upload, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, ShieldAlert, Sparkles, CheckCircle2, ArrowRight, User } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -193,177 +193,223 @@ export function AuthModals({ isOpen, onClose, onLoginSuccess, onShowCertificatio
   );
 }
 
-// Enterprise Certification view for first-time login / register as requested in step 0
+// Enterprise Certification view
+type CertMethod = 'digital' | 'document' | 'corporate' | null;
+
 interface CertProps {
   companyName: string;
   onClose: () => void;
-  onSuccess: () => void;
 }
 
-export function EnterpriseCertification({ companyName, onClose, onSuccess }: CertProps) {
-  const [dragActive, setDragActive] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+export function EnterpriseCertification({ companyName, onClose }: CertProps) {
+  const [selectedMethod, setSelectedMethod] = useState<CertMethod>('digital');
+  const [certCompany, setCertCompany] = useState(companyName);
+  const [agreed, setAgreed] = useState(false);
+  const [docFiles, setDocFiles] = useState<Record<string, File | null>>({ license: null, idCard: null, authLetter: null });
+  const [corpAccount, setCorpAccount] = useState('');
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
+  const [certSubmitted, setCertSubmitted] = useState(false);
+
+  const handleCertSubmit = () => {
+    setCertSubmitted(true);
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFile(e.dataTransfer.files[0]);
-    }
-  };
+  const methods = [
+    {
+      id: 'digital' as const,
+      title: '数字执照', icon: '📱',
+      desc: '通过微信/支付宝小程序扫码授权，快速完成企业身份认证',
+      color: 'border-[#E5E7EB]',
+    },
+    {
+      id: 'document' as const,
+      title: '证明材料', icon: '📄',
+      desc: '上传营业执照、法人身份证等材料进行人工审核',
+      color: 'border-[#E5E7EB]',
+    },
+    {
+      id: 'corporate' as const,
+      title: '对公账户', icon: '🏦',
+      desc: '通过对公账户打款验证，确认企业银行账户真实性',
+      color: 'border-[#E5E7EB]',
+    },
+  ];
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
-    }
-  };
-
-  const triggerFileSelect = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!file) return;
-    setIsUploading(true);
-    // Simulate API upload
-    setTimeout(() => {
-      setIsUploading(false);
-      setIsSuccess(true);
-      setTimeout(() => {
-        onSuccess();
-      }, 1500);
-    }, 1500);
-  };
-
-  return (
-    <div className="w-full max-w-2xl mx-auto my-8 bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
-      <div className="p-8 bg-[#0052D9] text-white">
-        <h2 className="text-2xl font-bold tracking-tight mb-2">企业数字认证中心</h2>
-        <p className="text-blue-100/90 text-sm">
-          您当前正在为 <strong className="text-white underline">{companyName}</strong> 申请科技创新资格核实。
-          核对真实营业执照后可解锁：千万级科技成果AI适配、全国科技项目一键匹配等服务。
-        </p>
-      </div>
-
-      <div className="p-8">
-        {isSuccess ? (
-          <div className="py-12 text-center space-y-4">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="w-10 h-10" />
-            </div>
-            <h3 className="text-xl font-semibold text-slate-900">营业执照提交成功</h3>
-            <p className="text-sm text-slate-500 max-w-sm mx-auto">
-              系统正在解析识别执照统一信用代码，我们将在一分钟内审核结束。继续返回首页。
+  if (certSubmitted) {
+    return (
+      <div className="w-full max-w-2xl mx-auto my-8 space-y-6">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+          <div className="p-8 bg-[#0052D9] text-white">
+            <h2 className="text-2xl font-bold tracking-tight mb-2">企业认证中心</h2>
+            <p className="text-blue-100/90 text-sm">
+              您当前正在为 <strong className="text-white underline">{companyName}</strong> 申请认证核实。
             </p>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="bg-amber-50/70 border border-amber-100 rounded-xl p-4 text-xs text-amber-800 leading-relaxed flex items-start gap-2.5">
-              <ShieldAlert className="w-4.5 h-4.5 shrink-0 text-amber-600 mt-0.5" />
-              <div>
-                <p className="font-semibold mb-0.5">上传前自查：</p>
-                <p>营业执照副本须在有效期内，复印件或扫描原件须加盖企业红色公章。支持JPG, PNG, PDF格式，大小不超过10MB。</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+          <div className="py-16 text-center space-y-5">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-50 text-emerald-600">
+              <CheckCircle2 className="w-12 h-12" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-900">您已提交认证资料</h3>
+            <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+              您的企业认证资料已成功提交至审核系统。我们的审核团队将在 <strong className="text-slate-700">1-3 个工作日内</strong> 完成审核，请耐心等待结果。
+            </p>
+            <p className="text-xs text-slate-400">审核结果将通过短信和系统消息通知您。</p>
+            <button onClick={onClose}
+              className="inline-flex px-6 py-2.5 bg-[#0052D9] hover:bg-[#0042A9] text-white font-bold text-sm rounded-xl cursor-pointer transition-colors mt-2">
+              返回首页
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-2xl mx-auto my-8 space-y-6">
+      {/* Header */}
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        <div className="p-8 bg-[#0052D9] text-white">
+          <h2 className="text-2xl font-bold tracking-tight mb-2">企业认证中心</h2>
+          <p className="text-blue-100/90 text-sm">
+            您当前正在为 <strong className="text-white underline">{companyName}</strong> 申请认证核实。
+            请选择以下任一方式完成企业认证。
+          </p>
+        </div>
+      </div>
+
+      {/* Tabs + content in one card */}
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-xs overflow-hidden">
+        {/* Tab bar + skip link */}
+        <div className="flex border-b border-slate-100 bg-slate-50/50">
+          {methods.map(m => {
+            const active = selectedMethod === m.id;
+            return (
+              <button key={m.id} onClick={() => setSelectedMethod(m.id)}
+                className={`flex-1 flex items-center justify-center gap-2 px-4 py-3.5 text-sm font-bold transition-all cursor-pointer border-b-2 -mb-px ${
+                  active ? 'border-[#0052D9] text-[#0052D9] bg-white' : 'border-transparent text-slate-500 hover:text-slate-700'
+                }`}>
+                <span>{m.icon}</span>
+                <span>{m.title}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Shared content area */}
+        <div className="p-6 space-y-5">
+          {/* 企业名称 — shared */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">企业名称</label>
+            <input type="text" value={certCompany} onChange={e => setCertCompany(e.target.value)}
+              className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-hidden focus:border-[#0052D9] font-medium" />
+          </div>
+
+          {/* Tab-specific content */}
+          {selectedMethod === 'digital' && (
+            /* QR Code area */
+            <div className="flex gap-6 p-5 bg-slate-50 rounded-xl">
+              <div className="w-36 h-36 bg-white border rounded-lg flex items-center justify-center shrink-0">
+                <img src="/ma.png" alt="二维码" className="w-32 h-32 object-contain" />
+              </div>
+              <div className="space-y-3 flex-1">
+                <h4 className="text-sm font-black text-slate-800">请使用「微信/支付宝」扫码进入小程序授权</h4>
+                <div className="text-xs text-slate-500 leading-relaxed space-y-1.5">
+                  <p className="font-bold text-slate-700">温馨提示：</p>
+                  <p>1. 首次验证数字执照时，需在小程序下载执照，再进行扫码授权。<a href="#" className="text-[#0052D9] underline">查看流程指引</a></p>
+                  <p>2. 企业为办事人授权时，授权事项请选择"电子商务-互联网认证服务-统一身份认证"。</p>
+                </div>
               </div>
             </div>
+          )}
 
-            {/* Drag & Drop File Upload Field */}
-            <div 
-              onDragEnter={handleDrag}
-              onDragOver={handleDrag}
-              onDragLeave={handleDrag}
-              onDrop={handleDrop}
-              onClick={triggerFileSelect}
-              className={`border border-[#E5E7EB] border-dashed rounded-xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center ${
-                dragActive 
-                  ? 'border-[#0052D9] bg-[#F0F5FF]/50' 
-                  : file 
-                    ? 'border-emerald-500 bg-emerald-50/10' 
-                    : 'border-slate-300 hover:border-[#0052D9] hover:bg-[#F0F5FF]/10'
-              }`}
-            >
-              <input 
-                type="file" 
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                accept="image/*,application/pdf"
-                className="hidden" 
-              />
-              
-              {file ? (
-                <div className="space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">{file.name}</p>
-                    <p className="text-xs text-slate-400">{(file.size / (1024 * 1024)).toFixed(2)} MB • 点击或拖拽替换</p>
-                  </div>
+          {selectedMethod === 'document' && (
+            <>
+              {/* Upload area — 3 columns */}
+              <div>
+                <h4 className="text-sm font-bold text-slate-800 mb-2">上传对应材料</h4>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { key: 'license' as const, label: '营业执照' },
+                    { key: 'idCard' as const, label: '身份证' },
+                    { key: 'authLetter' as const, label: '授权书', sub: '（加盖公章）' },
+                  ].map(item => {
+                    const file = docFiles[item.key];
+                    return (
+                      <label key={item.key}
+                        className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed cursor-pointer transition-all text-center h-32 ${
+                          file ? 'border-emerald-400 bg-emerald-50/50' : 'border-slate-200 hover:border-[#0052D9] hover:bg-[#F0F5FF]/30'
+                        }`}>
+                        {file ? (
+                          <>
+                            <span className="text-2xl">✅</span>
+                            <span className="text-[10px] text-emerald-600 font-semibold truncate max-w-full">{file.name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <User className="w-8 h-8 text-slate-300 stroke-1" />
+                            <span className="text-xs font-semibold text-slate-600">{item.label}</span>
+                            {item.sub && <span className="text-[10px] text-slate-400">{item.sub}</span>}
+                          </>
+                        )}
+                        <input type="file" accept="image/jpeg,image/png,image/jpg" className="hidden"
+                          onChange={e => { if (e.target.files?.[0]) setDocFiles(prev => ({ ...prev, [item.key]: e.target.files![0] })); }} />
+                      </label>
+                    );
+                  })}
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
-                    <Upload className="w-5 h-5 animate-pulse" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-800">拖拽文件到此处，或点击上传营业执照</p>
-                    <p className="text-xs text-slate-400">支持 .jpg / .png / .pdf 格式</p>
-                  </div>
-                </div>
-              )}
-            </div>
+              </div>
 
-            {/* Actions */}
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-              <button 
-                type="button"
-                onClick={onClose}
-                className="px-5 py-2.5 border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-lg text-xs font-semibold cursor-pointer transition-all"
-              >
-                跳过，以后再说
-              </button>
-              
-              <button
-                type="submit"
-                disabled={!file || isUploading}
-                className={`px-6 py-2.5 rounded-lg text-xs font-bold text-white shadow-xs transition-all flex items-center gap-2 cursor-pointer ${
-                  file && !isUploading
-                    ? 'bg-[#0052D9] hover:bg-[#0042A9]'
-                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                }`}
-              >
-                {isUploading ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    <span>正在校验安全签章...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>提交安全认证</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
-        )}
+              {/* Upload instructions */}
+              <div className="text-xs text-slate-500 leading-relaxed space-y-1 bg-slate-50 rounded-xl p-4">
+                <p>1. 不同组织机构请根据提示上传指定材料，<a href="#" className="text-[#0052D9] underline">查看详情</a></p>
+                <p>2. 点击生成并下载授权书，填写完成后拍照上传，使用手写签名和实体公章；</p>
+                <p>3. 支持jpg、jpeg、png格式，图片大小不超过2M；</p>
+                <p>4. 上传图片须为清晰完整彩色的实物照片或高清彩色扫描件，露出图片四个角；</p>
+                <p>5. 如未通过审核，请仔细阅读退回通知，并依据退回通知内容进行修改。</p>
+              </div>
+            </>
+          )}
+
+          {selectedMethod === 'corporate' && (
+            <>
+              {/* 汇款账户名称 — read-only */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">汇款账户名称</label>
+                <input type="text" value={certCompany} readOnly
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-500 bg-slate-50 font-medium" />
+                <p className="text-[10px] text-slate-400 mt-1">汇款账户名称需和认领企业名称保持一致，若不一致，请使用数字执照或证明材料方式进行认领</p>
+              </div>
+
+              {/* 汇款账号 */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">汇款账号</label>
+                <input type="text" value={corpAccount} onChange={e => setCorpAccount(e.target.value)}
+                  placeholder="请输入企业对公银行账号"
+                  className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-hidden focus:border-[#0052D9] font-mono" />
+                <p className="text-[10px] text-slate-400 mt-1">请和公司财务确认汇款账号，填错造成打款验证失败，会导致认领流程中止</p>
+              </div>
+            </>
+          )}
+
+          {/* Shared agreement + button */}
+          <div className="space-y-3 pt-2">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}
+                className="w-4 h-4 rounded accent-[#0052D9]" />
+              <span className="text-xs text-slate-500">我已阅读并同意<a href="#" className="text-[#0052D9] underline ml-0.5">《火炬AI认证服务协议》</a></span>
+            </label>
+            <button onClick={handleCertSubmit} disabled={!agreed}
+              className={`w-full py-3 rounded-xl text-sm font-bold cursor-pointer transition-colors flex items-center justify-center gap-2 ${agreed ? 'bg-[#0052D9] hover:bg-[#0042A9] text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>
+              立即认证 <ArrowRight className="w-4 h-4" />
+            </button>
+            <button onClick={onClose}
+              className="w-full text-center text-[10px] text-slate-400 hover:text-slate-500 cursor-pointer transition-colors">
+              暂不认证，返回首页
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

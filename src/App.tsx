@@ -17,6 +17,13 @@ import { InstitutionPage } from './components/InstitutionPage';
 import { AdminPage } from './components/AdminPage';
 import { WorkspacePage } from './components/WorkspacePage';
 import { EnterpriseAnalysisPage } from './components/EnterpriseAnalysisPage';
+import { InvestmentPromotionPage } from './components/InvestmentPromotionPage';
+import { CapitalInvestmentPage } from './components/CapitalInvestmentPage';
+import { IndustryChainPage } from './components/IndustryChainPage';
+import { SpecialListPage } from './components/SpecialListPage';
+import { ListDetailPage } from './components/ListDetailPage';
+import { OpsWorkspacePage } from './components/OpsWorkspacePage';
+import { InstitutionWorkspacePage } from './components/InstitutionWorkspacePage';
 import { AuthModals, EnterpriseCertification } from './components/AuthModals';
 import { PageID, PlatformCategory, INITIAL_HISTORY } from './types';
 
@@ -49,6 +56,7 @@ export default function App() {
     else if (category === 'enterprise_analysis') setCurrentPage('enterprise_analysis');
     else if (category === 'investment_analysis') setCurrentPage('enterprise_analysis');
     else if (category === 'project_analysis') setCurrentPage('enterprise_analysis');
+    else if (category === 'bank_risk_analysis') setCurrentPage('enterprise_analysis');
   };
 
   // Main search action handler from Home search box or recommendation chips
@@ -75,8 +83,16 @@ export default function App() {
       setCurrentPage('finance');
     } else if (category === 'institution') {
       setCurrentPage('institution');
-    } else if (category === 'enterprise_analysis' || category === 'investment_analysis' || category === 'project_analysis') {
+    } else if (category === 'enterprise_analysis' || category === 'investment_analysis' || category === 'project_analysis' || category === 'bank_risk_analysis') {
       setCurrentPage('enterprise_analysis');
+    } else if (category === 'capital_investment_cat') {
+      setCurrentPage('capital_investment');
+    } else if (category === 'industry_chain_map') {
+      setCurrentPage('industry_chain');
+    } else if (category === 'special_list') {
+      setCurrentPage('special_list_page');
+    } else if (category === 'investment_promotion' || category === 'investment_list') {
+      setCurrentPage('investment_promotion');
     }
   };
 
@@ -130,7 +146,6 @@ export default function App() {
           <EnterpriseCertification
             companyName={loggedInCompany || '自定义注册企业'}
             onClose={() => setCurrentPage('home')}
-            onSuccess={() => setCurrentPage('home')}
           />
         );
       case 'admin':
@@ -151,6 +166,20 @@ export default function App() {
         );
       case 'enterprise_analysis':
         return <EnterpriseAnalysisPage />;
+      case 'investment_promotion':
+        return <InvestmentPromotionPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
+      case 'capital_investment':
+        return <CapitalInvestmentPage />;
+      case 'industry_chain':
+        return <IndustryChainPage />;
+      case 'special_list_page':
+        return <SpecialListPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
+      case 'list_detail':
+        return <ListDetailPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
+      case 'ops_workspace':
+        return <OpsWorkspacePage />;
+      case 'institution_workspace':
+        return <InstitutionWorkspacePage />;
       default:
         return (
           <div className="flex-1 flex items-center justify-center text-xs font-semibold text-slate-400">
@@ -164,10 +193,9 @@ export default function App() {
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans">
       
       {/* 1. Left site navigation menu (Default collapsed) */}
-      <Sidebar 
-        currentPage={currentPage} 
+      <Sidebar
+        currentPage={currentPage}
         setCurrentPage={setCurrentPage}
-        onSearchZhejiangVenus={handleSearchZhejiangVenus}
       />
 
       {/* 2. Primary layout body wrapper */}

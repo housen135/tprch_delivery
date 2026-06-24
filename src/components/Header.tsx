@@ -49,12 +49,22 @@ export function Header({ loggedInCompany, onLogout, onOpenLogin, setCurrentPage,
                   <button
                     onClick={() => {
                       setDropdownOpen(false);
-                      onSearchZhejiangVenus('enterprise');
+                      setCurrentPage('workspace');
                     }}
                     className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer flex items-center gap-2"
                   >
                     <User className="w-3.5 h-3.5 text-[#0052D9]" />
-                    <span>企业资料</span>
+                    <span>公司信息</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      setCurrentPage('certification');
+                    }}
+                    className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer flex items-center gap-2"
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0052D9]" />
+                    <span>企业认证</span>
                   </button>
                   <div className="h-px bg-slate-100 my-1" />
                   <button

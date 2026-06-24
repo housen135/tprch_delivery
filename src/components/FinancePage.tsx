@@ -160,26 +160,13 @@ export function FinancePage() {
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
               <h3 className="text-sm font-black text-slate-800">浙江省知识产权专利质量质押平台对接中</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                杭州启明医疗由于拥有 CN202610312935.6 核心专利「一种引导人工植入物形变的压握套装」，可直接申请省内专利权评估代担保。无需提供不动产作为抵押品，大幅节省现金流。
-              </p>
             </div>
           </div>
         )}
 
         {/* Tab 3: Equity (股权服务) */}
         {activeFinanceTab === 'equity' && (
-          <div className="py-10 text-center space-y-4">
-            <div className="w-12 h-12 rounded-full bg-[#F0F5FF] text-[#0052D9] flex items-center justify-center mx-auto shadow-xs border border-[#D6E4FF]">
-              <Gem className="w-6 h-6" />
-            </div>
-            <div className="space-y-1.5 max-w-md mx-auto">
-              <h3 className="text-sm font-black text-slate-800">多资本引智入浙科创对接会</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                本月浙江火炬科创投、滨江区科技产业引导成长基金、红杉中国生物医疗发展基金特针对生命健康行业设立了 5B 规模 of 引资渠道。启明医疗支持直接递交路演诊断评估报告。
-              </p>
-            </div>
-          </div>
+          <div className="py-10" />
         )}
 
       </div>

@@ -12,7 +12,12 @@ import { Download } from 'lucide-react';
 type StepId = 'overview' | 'tech_market' | 'team' | 'evaluation' | 'checklist';
 
 export function EnterpriseAnalysisPage() {
-  const [progress, setProgress] = useState(0);
+  const [visibleModules, setVisibleModules] = useState<number>(1);
+  const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
+
+  const toggleFormat = (fmt: string) => {
+    setSelectedFormats(prev => prev.includes(fmt) ? prev.filter(f => f !== fmt) : [...prev, fmt]);
+  };
   const overviewRef = useRef<HTMLDivElement>(null);
   const techMarketRef = useRef<HTMLDivElement>(null);
   const teamRef = useRef<HTMLDivElement>(null);
@@ -20,27 +25,26 @@ export function EnterpriseAnalysisPage() {
   const checklistRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress(prev => { if (prev >= 100) { clearInterval(timer); return 100; } return prev + 1; });
-    }, 40);
-    return () => clearInterval(timer);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    [2, 3, 4, 5].forEach(i => {
+      timers.push(setTimeout(() => setVisibleModules(i), (i - 1) * 4000));
+    });
+    return () => timers.forEach(clearTimeout);
   }, []);
 
-  const completedSteps: StepId[] = progress >= 100
-    ? ['overview', 'tech_market', 'team', 'evaluation', 'checklist']
-    : progress > 75 ? ['overview', 'tech_market', 'team']
-    : progress > 45 ? ['overview', 'tech_market']
-    : progress > 15 ? ['overview']
-    : [];
-
-  const activeStep: StepId = progress >= 100 ? 'checklist'
-    : progress > 75 ? 'evaluation'
-    : progress > 45 ? 'team'
-    : progress > 15 ? 'tech_market'
-    : 'overview';
-
-  const isCompleted = (id: StepId) => completedSteps.includes(id);
-  const isActive = (id: StepId) => id === activeStep;
+  const isCompleted = (id: StepId) => {
+    const idx = nodes.findIndex(n => n.id === id);
+    return idx < visibleModules - 1;
+  };
+  const isActive = (id: StepId) => {
+    const idx = nodes.findIndex(n => n.id === id);
+    return idx === visibleModules - 1 && visibleModules < 5;
+  };
+  const isPending = (id: StepId) => {
+    const idx = nodes.findIndex(n => n.id === id);
+    return idx >= visibleModules;
+  };
+  const allDone = visibleModules >= 5;
 
   const scrollTo = (id: StepId) => {
     const refs: Record<StepId, React.RefObject<HTMLDivElement | null>> = {
@@ -59,15 +63,15 @@ export function EnterpriseAnalysisPage() {
   ];
 
   return (
-    <div className="w-full max-w-7xl mx-auto p-6 flex gap-6 bg-white h-full">
+    <div className="w-full mx-auto p-6 flex gap-5 bg-white h-full">
       {/* Left sidebar — flow chart */}
-      <div className="w-[200px] shrink-0 space-y-4 sticky top-6 self-start">
+      <div className="w-[180px] shrink-0 space-y-4 sticky top-6 self-start">
         <div className="bg-white border rounded-sm p-5">
           <h3 className="text-sm font-bold text-gray-900 mb-4 pb-3 border-b">分析流程</h3>
           <div className="mb-4">
-            <div className="flex justify-between text-[10px] text-gray-400 mb-1"><span>生成进度</span><span>{progress}%</span></div>
+            <div className="flex justify-between text-[10px] text-gray-400 mb-1"><span>生成进度</span><span>{Math.round(visibleModules / 5 * 100)}%</span></div>
             <div className="w-full h-1 bg-gray-100 rounded overflow-hidden">
-              <div className="h-full bg-gray-800 transition-all duration-300" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-gray-800 transition-all duration-700" style={{ width: `${visibleModules / 5 * 100}%` }} />
             </div>
           </div>
           <div className="relative">
@@ -91,7 +95,7 @@ export function EnterpriseAnalysisPage() {
             ))}
           </div>
         </div>
-        {progress >= 100 && (
+        {allDone && (
           <button className="w-full py-2.5 bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer transition-colors flex items-center justify-center gap-2">
             <Download className="w-3.5 h-3.5" />下载 PDF
           </button>
@@ -101,28 +105,17 @@ export function EnterpriseAnalysisPage() {
       {/* Right content — report */}
       <div className="flex-1 space-y-6 overflow-y-auto pr-2">
 
-        {/* Loading */}
-        {progress < 100 && (
-          <div className="bg-white border rounded-sm p-12 text-center space-y-3">
-            <div className="w-10 h-10 rounded-full border-2 border-t-gray-800 border-gray-100 animate-spin mx-auto" />
-            <p className="text-sm font-bold text-gray-800">
-              {progress < 10 ? '正在收集企业公开数据...' : progress < 30 ? '正在分析企业基本面...' : progress < 50 ? '正在评估技术及市场竞争力...' : progress < 70 ? '正在分析核心团队...' : '正在生成综合评价与待办清单...'}
-            </p>
-            <p className="text-xs text-gray-400">AI 大模型深度分析中</p>
+        {/* Report header card */}
+        <div className="bg-white border rounded-sm overflow-hidden">
+          <div className="px-8 py-6 bg-gray-50/50">
+            <h2 className="text-xl font-bold text-gray-900">浙江德汇电子陶瓷有限公司</h2>
+            <p className="text-xs text-gray-400 mt-1 font-mono">报告日期：2026-05-20 &nbsp;|&nbsp; 数据来源：火炬数据底座、联网检索 &nbsp;|&nbsp; 分析模块：5大模块</p>
           </div>
-        )}
+        </div>
 
-        {progress >= 100 && (
-          <div className="bg-white border rounded-sm overflow-hidden">
-            {/* Header */}
-            <div className="px-8 py-6 border-b bg-gray-50/50">
-              <h2 className="text-xl font-bold text-gray-900">浙江德汇电子陶瓷有限公司</h2>
-              <p className="text-xs text-gray-400 mt-1 font-mono">报告日期：2026-05-20 &nbsp;|&nbsp; 数据来源：火炬数据底座、联网检索 &nbsp;|&nbsp; 分析模块：5大模块</p>
-            </div>
-
-            <div className="px-8 py-8 space-y-12 text-sm leading-relaxed text-gray-700">
-              {/* ===== Module I: 企业概况 ===== */}
-              <div ref={overviewRef}>
+        {/* ===== Module I: 企业概况 ===== */}
+        <div ref={overviewRef} className="bg-white border rounded-sm overflow-hidden">
+          <div className="px-8 py-8 text-sm leading-relaxed text-gray-700">
                 <div className="border-b-2 border-gray-800 pb-2 mb-6">
                   <h3 className="text-base font-bold text-gray-900">模块一 · 企业概况</h3>
                 </div>
@@ -255,10 +248,21 @@ export function EnterpriseAnalysisPage() {
                     <tr className="border-b border-gray-100"><td className="py-1.5">下游应用领域市场波动风险</td><td className="py-1.5">经营</td><td className="py-1.5">中</td></tr>
                   </tbody>
                 </table>
-              </div>
+          </div>
+        </div>
+
+              {/* Streaming placeholder after Module I */}
+              {visibleModules === 1 && (
+                <div className="py-8 text-center">
+                  <div className="inline-block w-6 h-6 rounded-full border-2 border-t-gray-800 border-gray-100 animate-spin mr-2 align-middle" />
+                  <span className="text-xs text-gray-400">正在生成技术及市场分析...</span>
+                </div>
+              )}
 
               {/* ===== Module II: 技术及市场分析 ===== */}
-              <div ref={techMarketRef}>
+              {visibleModules >= 2 && (
+              <div ref={techMarketRef} className="bg-white border rounded-sm overflow-hidden">
+                <div className="px-8 py-8 text-sm leading-relaxed text-gray-700">
                 <div className="border-b-2 border-gray-800 pb-2 mb-6">
                   <h3 className="text-base font-bold text-gray-900">模块二 · 技术及市场分析</h3>
                 </div>
@@ -315,10 +319,22 @@ export function EnterpriseAnalysisPage() {
                     <tr className="border-b border-gray-100"><td className="py-1.5 font-medium">供应链风险</td><td className="py-1.5">中</td><td className="py-1.5 text-gray-500">原材料集中度高、核心设备进口、"卡脖子"风险</td></tr>
                   </tbody>
                 </table>
-              </div>
+            </div>
+          </div>
+              )}
+
+              {/* Streaming placeholder after Module II */}
+              {visibleModules === 2 && (
+                <div className="py-8 text-center">
+                  <div className="inline-block w-6 h-6 rounded-full border-2 border-t-gray-800 border-gray-100 animate-spin mr-2 align-middle" />
+                  <span className="text-xs text-gray-400">正在生成团队分析...</span>
+                </div>
+              )}
 
               {/* ===== Module III: 团队分析 ===== */}
-              <div ref={teamRef}>
+              {visibleModules >= 3 && (
+              <div ref={teamRef} className="bg-white border rounded-sm overflow-hidden">
+                <div className="px-8 py-8 text-sm leading-relaxed text-gray-700">
                 <div className="border-b-2 border-gray-800 pb-2 mb-6">
                   <h3 className="text-base font-bold text-gray-900">模块三 · 团队分析</h3>
                 </div>
@@ -357,10 +373,22 @@ export function EnterpriseAnalysisPage() {
                   <p><span className="font-medium">法人变动风险 [中]：</span>2018-2023年内法人变更4次，变动频繁。</p>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">综合团队风险评级：[中偏高]</p>
-              </div>
+            </div>
+          </div>
+              )}
+
+              {/* Streaming placeholder after Module III */}
+              {visibleModules === 3 && (
+                <div className="py-8 text-center">
+                  <div className="inline-block w-6 h-6 rounded-full border-2 border-t-gray-800 border-gray-100 animate-spin mr-2 align-middle" />
+                  <span className="text-xs text-gray-400">正在生成综合评价...</span>
+                </div>
+              )}
 
               {/* ===== Module IV: 综合评价 ===== */}
-              <div ref={evaluationRef}>
+              {visibleModules >= 4 && (
+              <div ref={evaluationRef} className="bg-white border rounded-sm overflow-hidden">
+                <div className="px-8 py-8 text-sm leading-relaxed text-gray-700">
                 <div className="border-b-2 border-gray-800 pb-2 mb-6">
                   <h3 className="text-base font-bold text-gray-900">模块四 · 综合评价</h3>
                 </div>
@@ -393,10 +421,22 @@ export function EnterpriseAnalysisPage() {
                   <p>4. [中] 品牌影响力差距：车规级市场较国际龙头仍有差距</p>
                   <p>5. [低] 融资历史较短，财务数据透明度不足</p>
                 </div>
-              </div>
+            </div>
+          </div>
+              )}
+
+              {/* Streaming placeholder after Module IV */}
+              {visibleModules === 4 && (
+                <div className="py-8 text-center">
+                  <div className="inline-block w-6 h-6 rounded-full border-2 border-t-gray-800 border-gray-100 animate-spin mr-2 align-middle" />
+                  <span className="text-xs text-gray-400">正在生成待办清单...</span>
+                </div>
+              )}
 
               {/* ===== Module V: 待办清单 ===== */}
-              <div ref={checklistRef}>
+              {visibleModules >= 5 && (
+              <div ref={checklistRef} className="bg-white border rounded-sm overflow-hidden">
+                <div className="px-8 py-8 text-sm leading-relaxed text-gray-700">
                 <div className="border-b-2 border-gray-800 pb-2 mb-6">
                   <h3 className="text-base font-bold text-gray-900">模块五 · 待办清单</h3>
                 </div>
@@ -443,23 +483,81 @@ export function EnterpriseAnalysisPage() {
                     <tr className="border-b border-gray-100"><td className="py-1.5 font-medium">股权结构稳定性</td><td className="py-1.5">中</td><td className="py-1.5 text-gray-500">15家投资机构退出预期；控制权争夺隐患</td></tr>
                   </tbody>
                 </table>
-              </div>
-            </div>
+          </div>
+        </div>
+              )}
 
-            {/* Footer save bar */}
+            {/* Footer save bar — only when all done */}
+            {allDone && (
             <div className="border-t bg-gray-50/80 px-8 py-4 flex items-center justify-between gap-4 flex-wrap">
               <span className="text-xs text-gray-400 font-medium">保存/导出报告：</span>
               <div className="flex items-center gap-1.5 flex-wrap">
-                {['Word','PDF','PPT','Excel','HTML','图片'].map(fmt => (
-                  <button key={fmt} className="px-3 py-1.5 bg-white border rounded text-xs text-gray-500 hover:border-gray-400 hover:text-gray-700 cursor-pointer transition-colors">{fmt}</button>
-                ))}
+                {['Word','PDF','PPT','Excel','HTML','图片'].map(fmt => {
+                  const sel = selectedFormats.includes(fmt);
+                  return (
+                    <button key={fmt} onClick={() => toggleFormat(fmt)}
+                      className={`px-3 py-1.5 border rounded text-xs font-medium cursor-pointer transition-colors ${sel ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400 hover:text-gray-700'}`}>{fmt}</button>
+                  );
+                })}
                 <span className="text-gray-200 mx-1">|</span>
                 <button className="px-3 py-1.5 bg-white border rounded text-xs text-gray-500 hover:border-gray-400 cursor-pointer">分享链接</button>
-                <button className="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded text-xs font-medium cursor-pointer transition-colors">一键下载全部</button>
+                <button className="px-3 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded text-xs font-medium cursor-pointer transition-colors">开始下载</button>
+              </div>
+            </div>
+            )}
+      </div>
+
+      {/* Right Assistant Panel — Report Helper (Beta) */}
+      <div className="w-[260px] shrink-0 space-y-4 sticky top-6 self-start">
+        <div className="bg-white border rounded-sm overflow-hidden">
+          <div className="px-4 py-3 border-b bg-gray-50/50">
+            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+              <span>火炬AI报告助手</span>
+              <span className="text-[9px] bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded-full font-medium">beta</span>
+            </h3>
+            <p className="text-[10px] text-gray-400 mt-0.5">基于报告内容，可提问或修改</p>
+          </div>
+
+          <div className="p-4 space-y-4">
+            {/* Quick Commands */}
+            <div>
+              <p className="text-xs font-bold text-gray-800 mb-1">快捷提问</p>
+              <p className="text-[10px] text-gray-400 mb-2">选择要修改的文本段落</p>
+              <div className="space-y-1.5">
+                {['生成摘要', '数据解读', '添加建议'].map(cmd => (
+                  <div key={cmd} className="px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-600 hover:border-gray-400 hover:bg-gray-50 cursor-pointer transition-colors">{cmd}</div>
+                ))}
+              </div>
+            </div>
+
+            {/* Edit Tools */}
+            <div>
+              <p className="text-xs font-bold text-gray-800 mb-1">修改工具</p>
+              <p className="text-[10px] text-gray-400 mb-2">择要修改的文本 | 或直接输入文本和指令</p>
+              <div className="space-y-1.5">
+                {['润色段落', '内容简化', '内容增强'].map(tool => (
+                  <div key={tool} className="px-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-600 hover:border-gray-400 hover:bg-gray-50 cursor-pointer transition-colors">{tool}</div>
+                ))}
+              </div>
+            </div>
+
+            {/* Input */}
+            <div className="pt-4 border-t border-gray-100">
+              <div className="relative">
+                <textarea placeholder="输入任何问题..." rows={3}
+                  className="w-full px-3 py-2.5 pr-20 border border-gray-200 rounded-lg text-xs text-gray-700 placeholder:text-gray-400 focus:outline-hidden focus:border-gray-400 resize-none" />
+                <div className="absolute right-1.5 bottom-1.5 flex items-center gap-1">
+                  <button className="w-7 h-7 border border-dashed border-gray-300 rounded flex items-center justify-center text-gray-400 hover:border-gray-500 hover:text-gray-600 cursor-pointer transition-colors">
+                    <span className="text-sm font-light leading-none">+</span>
+                  </button>
+                  <button className="w-7 h-7 bg-gray-800 text-white rounded flex items-center justify-center cursor-pointer">
+                    <span className="text-[10px]">→</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -4,10 +4,10 @@
  */
 
 // Search/Platform Categories
-export type PlatformCategory = 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis';
+export type PlatformCategory = 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis' | 'investment_promotion' | 'industry_chain_map' | 'investment_list' | 'special_list' | 'capital_investment_cat' | 'bank_risk_analysis';
 
 // Router Navigation Pages
-export type PageID = 'home' | 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis' | 'certification' | 'admin' | 'workspace';
+export type PageID = 'home' | 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis' | 'investment_promotion' | 'capital_investment' | 'industry_chain' | 'special_list_page' | 'list_detail' | 'certification' | 'admin' | 'workspace' | 'ops_workspace' | 'institution_workspace';
 
 // Search History Type
 export interface SearchHistoryItem {

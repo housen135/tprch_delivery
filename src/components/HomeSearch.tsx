@@ -23,7 +23,8 @@ import {
   ArrowUpRight,
   BarChart3,
   Briefcase,
-  Target
+  Target,
+  Shield,
 } from 'lucide-react';
 import { PlatformCategory } from '../types';
 
@@ -47,6 +48,7 @@ export function HomeSearch({
   onNavigateToWorkspace
 }: HomeSearchProps) {
   const [searchInput, setSearchInput] = useState('');
+  const [searchPrefix, setSearchPrefix] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
 
   // Categories definition — grouped into two rows
@@ -59,11 +61,18 @@ export function HomeSearch({
     { id: 'institution' as PlatformCategory, label: '找机构', icon: Compass, placeholder: '输输入您的技术创新领域方向...' },
     { id: 'enterprise_analysis' as PlatformCategory, label: '企业深度分析', icon: BarChart3, placeholder: '输入企业名称，生成企业全景深度分析报告...' },
     { id: 'investment_analysis' as PlatformCategory, label: '投资分析', icon: TrendingUp, placeholder: '输入企业名称/上传项目商业计划书，构建投融资价值评估报告...' },
+    { id: 'bank_risk_analysis' as PlatformCategory, label: '银行类风险分析', icon: Shield, placeholder: '输入企业名称，进行银行类风险评估...' },
     { id: 'project_analysis' as PlatformCategory, label: '项目分析', icon: Target, placeholder: '上传项目商业计划书，分析项目可行性与风险...' },
+    { id: 'investment_promotion' as PlatformCategory, label: '招引分析', icon: Compass, placeholder: '请输入您的招商目标等各类招商需求...' },
+    { id: 'investment_list' as PlatformCategory, label: '招商清单', icon: Compass, placeholder: '请输入招商引资地区和招引产业....' },
+    { id: 'industry_chain_map' as PlatformCategory, label: '产业链图谱', icon: Compass, placeholder: '查看产业链全景图谱...' },
+    { id: 'special_list' as PlatformCategory, label: '专题榜单', icon: Compass, placeholder: '查看各类专题榜单...' },
+    { id: 'capital_investment_cat' as PlatformCategory, label: '资本招商', icon: Compass, placeholder: '查看投资机构与资本...' },
   ];
 
   const searchCategories = categories.slice(0, 6); // AI检索: 找企业～找机构
-  const analysisCategories = categories.slice(6);  // AI分析: 企业深度分析～项目分析
+  const analysisCategories = categories.slice(6, 10);  // AI分析: 企业深度分析～银行类风险分析
+  const govCategories = categories.slice(10);  // AI助政: 招商～资本招商
 
   const currentCategoryObj = categories.find(c => c.id === activeCategory) || categories[0];
 
@@ -147,18 +156,52 @@ export function HomeSearch({
         ];
       case 'enterprise_analysis':
         return [
-          { bold: '杭州启明医疗器械股份有限公司', normal: '— 全景深度分析报告', keyword: '杭州启明医疗器械股份有限公司深度分析' },
-          { bold: '上海微创心通医疗科技有限公司', normal: '— 竞争力与风险评估', keyword: '上海微创心通医疗科技有限公司深度分析' }
+          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司深度分析' },
+          { bold: '上海微创心通医疗科技有限公司', normal: '', keyword: '上海微创心通医疗科技有限公司深度分析' }
         ];
       case 'investment_analysis':
         return [
-          { bold: '杭州启明医疗器械股份有限公司', normal: '— 投融资价值评估模型', keyword: '杭州启明医疗器械股份有限公司投资分析' },
-          { bold: '沛嘉医疗科技（苏州）有限公司', normal: '— 科创板上市潜力评估', keyword: '沛嘉医疗科技投资分析' }
+          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司投资分析' },
+          { bold: '沛嘉医疗科技（苏州）有限公司', normal: '', keyword: '沛嘉医疗科技投资分析' }
+        ];
+      case 'bank_risk_analysis':
+        return [
+          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司银行风险分析' },
+          { bold: '沛嘉医疗科技（苏州）有限公司', normal: '', keyword: '沛嘉医疗科技银行风险分析' }
         ];
       case 'project_analysis':
         return [
-          { bold: '经导管主动脉瓣膜系统', normal: '— 技术可行性与商业化路径', keyword: '经导管主动脉瓣膜系统项目分析' },
-          { bold: '高分子瓣叶材料研发', normal: '— 风险预警与资源匹配', keyword: '高分子瓣叶材料项目分析' }
+          { bold: '经导管主动脉瓣膜系统', normal: '', keyword: '经导管主动脉瓣膜系统项目分析' },
+          { bold: '高分子瓣叶材料研发', normal: '', keyword: '高分子瓣叶材料项目分析' }
+        ];
+      case 'investment_promotion':
+        return [
+          { bold: '推荐适合杭州市滨江区人形机器人产业链招引清单', keyword: '杭州市滨江区人形机器人产业链招引' },
+          { bold: '基于汽车零部件百强榜单，筛选适合滨江区招商的目标企业清单', keyword: '汽车零部件百强滨江区招商目标' },
+          { bold: '生成杭州市余杭区高端装备产业链发展分析与招商缺口报告', keyword: '余杭区高端装备产业链招商缺口' },
+          { bold: '基于滨江区现有智能物联龙头企业，梳理上下游可招引的配套企业方向', keyword: '滨江区智能物联上下游配套招引' },
+        ];
+      case 'industry_chain_map':
+        return [
+          { bold: '高端装备制造产业链全景图谱', keyword: '高端装备制造产业链图谱' },
+          { bold: '新能源汽车产业链全景图谱', keyword: '新能源汽车产业链图谱' },
+        ];
+      case 'investment_list':
+        return [
+          { bold: '杭州市余杭区高端装备制造产业链招引清单', keyword: '余杭区高端装备招引清单' },
+          { bold: '浙江省新型储能产业链补链招引清单', keyword: '新型储能补链招引清单' },
+        ];
+      case 'special_list':
+        return [
+          { bold: '领航者·2025低空经济TOP100', keyword: '低空经济TOP100' },
+          { bold: '中国汽车零部件百强榜', keyword: '汽车零部件百强榜' },
+          { bold: '2025中国集成电路创新百强企业', keyword: '集成电路创新百强' },
+        ];
+      case 'capital_investment_cat':
+        return [
+          { bold: '深创投 — 投资金额3,059亿元 共2,129次投资', keyword: '深创投' },
+          { bold: '腾讯投资 — 投资金额14,362亿元 共1,691次投资', keyword: '腾讯投资' },
+          { bold: 'IDG资本 — 投资1,314家', keyword: 'IDG资本' },
         ];
       default:
         return [];
@@ -167,82 +210,85 @@ export function HomeSearch({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSearchPrefix('');
     const keyword = searchInput.trim() || '杭州启明医疗器械股份有限公司';
     onAddHistory(keyword);
     onSearch(keyword, activeCategory);
   };
 
   const handleRecommendClick = (keyword: string) => {
+    setSearchPrefix('');
     setSearchInput(keyword);
   };
 
   return (
-    <div className="flex flex-1 h-full relative overflow-hidden bg-slate-50/50">
-      {/* 1/7 Width Historicial panel */}
-      <AnimatePresence>
-        {historyOpen && (
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: '14.28%' }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 25 }}
-            className="h-full border-r border-slate-200 bg-white shadow-xl overflow-hidden flex flex-col justify-between shrink-0"
-          >
-            <div className="p-4 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-slate-800 font-bold text-sm">
-                  <Clock className="w-4 h-4 text-[#0052D9]" />
-                  <span>历史科研检索</span>
-                </div>
-                {historyList.length > 0 && (
-                  <button 
-                    onClick={onClearHistory}
-                    className="p-1 rounded-sm text-slate-400 hover:text-slate-600 hover:bg-slate-50 cursor-pointer"
-                    title="清空历史"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-              <div className="h-px bg-slate-100" />
-              
-              <div className="flex flex-col gap-1.5 overflow-y-auto max-h-[75vh]">
-                {historyList.length > 0 ? (
-                  historyList.map((item, index) => (
-                    <button
-                      key={index}
-                      onClick={() => {
-                        setSearchInput(item);
-                        onSearch(item, activeCategory);
-                      }}
-                      className="text-left w-full px-2.5 py-2 text-xs text-slate-600 hover:text-[#0052D9] hover:bg-[#F0F5FF] rounded-lg transition-colors truncate font-medium border border-transparent hover:border-[#D6E4FF]"
-                    >
-                      {item}
-                    </button>
-                  ))
-                ) : (
-                  <div className="text-center py-10 text-slate-400 text-xs font-medium">
-                    暂无检索历史
-                  </div>
-                )}
-              </div>
-            </div>
-            
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-              <span>浙江省火炬中心审计</span>
-              <span>v32.0.1</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="flex flex-1 h-full bg-slate-50/50">
 
       {/* Main Home / Search Section */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative">
+
+        {/* History sidebar — overlay inside main content */}
+        <AnimatePresence>
+          {historyOpen && (
+            <motion.div
+              initial={{ width: 0, opacity: 0 }}
+              animate={{ width: '16%' }}
+              exit={{ width: 0, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 25 }}
+              className="absolute left-0 top-0 bottom-0 border-r border-slate-200 bg-white shadow-xl overflow-hidden flex flex-col justify-between z-20"
+            >
+              <div className="p-4 flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-slate-800 font-bold text-sm">
+                    <Clock className="w-4 h-4 text-[#0052D9]" />
+                    <span>历史科研检索</span>
+                  </div>
+                  {historyList.length > 0 && (
+                    <button
+                      onClick={onClearHistory}
+                      className="p-1 rounded-sm text-slate-400 hover:text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      title="清空历史"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <div className="h-px bg-slate-100" />
+
+                <div className="flex flex-col gap-1.5 overflow-y-auto max-h-[75vh]">
+                  {historyList.length > 0 ? (
+                    historyList.map((item, index) => (
+                      <button
+                        key={index}
+                        onClick={() => {
+                          setSearchInput(item);
+                          onSearch(item, activeCategory);
+                        }}
+                        className="text-left w-full px-2.5 py-2 text-xs text-slate-600 hover:text-[#0052D9] hover:bg-[#F0F5FF] rounded-lg transition-colors truncate font-medium border border-transparent hover:border-[#D6E4FF]"
+                      >
+                        {item}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="text-center py-10 text-slate-400 text-xs font-medium">
+                      暂无检索历史
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                <span>浙江省火炬中心审计</span>
+                <span>v32.0.1</span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         
         {/* Toggle Button for History on the top left */}
         <button
           onClick={() => setHistoryOpen(!historyOpen)}
-          className={`absolute top-6 left-6 flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0052D9] border border-slate-200 shadow-sm rounded-xl text-xs font-semibold select-none cursor-pointer duration-200 z-10 ${
+          className={`absolute top-6 left-6 flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0052D9] border border-slate-200 shadow-sm rounded-xl text-xs font-semibold select-none cursor-pointer duration-200 z-30 ${
             historyOpen ? 'ring-2 ring-[#0052D9] bg-[#F0F5FF] text-[#0052D9] border-[#D6E4FF]' : ''
           }`}
         >
@@ -255,18 +301,22 @@ export function HomeSearch({
           <div className="absolute top-16 left-6 bg-white border border-slate-200 shadow-lg rounded-xl p-3 min-w-[260px] z-20">
             <div className="text-xs text-slate-400 font-medium mb-2 px-2">最近搜索</div>
             <div className="flex flex-col gap-0.5">
-              <button
-                onClick={() => setSearchInput('上海微创心通医疗科技有限公司')}
-                className="text-left px-2 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0052D9] transition-colors cursor-pointer"
-              >
-                上海微创心通医疗科技有限公司
-              </button>
-              <button
-                onClick={() => setSearchInput('沛嘉医疗科技（苏州）有限公司')}
-                className="text-left px-2 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0052D9] transition-colors cursor-pointer"
-              >
-                沛嘉医疗科技（苏州）有限公司
-              </button>
+              {[
+                { cat: '找企业', catColor: 'text-[#0052D9]', text: '上海微创心通医疗科技有限公司' },
+                { cat: '找技术', catColor: 'text-emerald-600', text: '高分子瓣叶材料在经....' },
+                { cat: '找企业', catColor: 'text-[#0052D9]', text: '沛嘉医疗科技（苏州）有限公司' },
+                { cat: '找人才', catColor: 'text-violet-600', text: '章同华 长海医院 无源植介入器械' },
+                { cat: '找技术', catColor: 'text-emerald-600', text: '液压驱动式输送系统中.....' },
+              ].map((item, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setSearchInput(item.text)}
+                  className="text-left px-2 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0052D9] transition-colors cursor-pointer truncate"
+                >
+                  <span className={`text-[10px] font-bold mr-1.5 ${item.catColor}`}>{item.cat}</span>
+                  <span className="text-slate-500 text-xs">{item.text}</span>
+                </button>
+              ))}
             </div>
             {onNavigateToWorkspace && (
               <button
@@ -299,20 +349,31 @@ export function HomeSearch({
             {/* Search input row — taller */}
             <div className="flex items-center px-6 py-7">
               <Search className="w-6 h-6 text-slate-400 shrink-0 mr-4" />
+              {searchPrefix && searchInput && (
+                <span className="text-base text-slate-400 font-medium shrink-0 select-none">{searchPrefix}</span>
+              )}
               <input
                 type="text"
                 placeholder={currentCategoryObj.placeholder}
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                onChange={(e) => { setSearchInput(e.target.value); setSearchPrefix(''); }}
                 className="flex-1 text-slate-800 placeholder:text-slate-400 font-medium bg-transparent focus:outline-hidden text-base"
               />
-              <button
-                type="submit"
-                className="px-5 py-2.5 bg-[#0052D9] hover:bg-[#0042A9] text-white font-semibold text-sm rounded-xl shadow-xs shrink-0 cursor-pointer transition-all flex items-center gap-1"
-              >
-                <span>检索</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              {(() => {
+                const isAnalysis = analysisCategories.some(c => c.id === activeCategory);
+                const isGov = govCategories.some(c => c.id === activeCategory);
+                const btnColor = isGov ? 'bg-purple-700 hover:bg-purple-800' : isAnalysis ? 'bg-red-800 hover:bg-red-900' : 'bg-[#0052D9] hover:bg-[#0042A9]';
+                const btnLabel = isGov ? 'AI助政' : isAnalysis ? 'AI分析' : 'AI智寻';
+                return (
+                  <button
+                    type="submit"
+                    className={`px-5 py-2.5 text-white font-semibold text-sm rounded-xl shadow-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${btnColor}`}
+                  >
+                    <span>{btnLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                );
+              })()}
             </div>
             {/* Category tabs at bottom of search box */}
             <div className="border-t border-slate-50">
@@ -327,7 +388,7 @@ export function HomeSearch({
                   <span className="text-base font-semibold leading-none">+</span>
                 </button>
                 <span className="text-slate-200 select-none">|</span>
-                <span className="text-[10px] font-bold text-[#0052D9] tracking-wider shrink-0 px-1">AI检索</span>
+                <span className="text-xs font-bold text-[#0052D9] tracking-wider shrink-0 px-1">AI智寻</span>
                 {searchCategories.map((cat) => {
                   const isSelected = activeCategory === cat.id;
                   return (
@@ -353,7 +414,7 @@ export function HomeSearch({
               <div className="flex items-center gap-1 px-2 pt-0.5 pb-2">
                 <div className="w-8 shrink-0" />
                 <span className="text-slate-200 select-none">|</span>
-                <span className="text-[10px] font-bold text-red-800 tracking-wider shrink-0 px-1">AI分析</span>
+                <span className="text-xs font-bold text-red-800 tracking-wider shrink-0 px-1">AI分析</span>
                 {analysisCategories.map((cat) => {
                   const isSelected = activeCategory === cat.id;
                   return (
@@ -368,6 +429,32 @@ export function HomeSearch({
                         isSelected
                           ? 'bg-[#0052D9] text-white shadow-xs'
                           : 'text-slate-500 hover:bg-slate-50 hover:text-[#0052D9]'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {/* Row 3: AI助政 */}
+              <div className="flex items-center gap-1 px-2 pt-0.5 pb-2">
+                <div className="w-8 shrink-0" />
+                <span className="text-slate-200 select-none">|</span>
+                <span className="text-xs font-bold text-purple-700 tracking-wider shrink-0 px-1">AI助政</span>
+                {govCategories.map((cat) => {
+                  const isSelected = activeCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveCategory(cat.id);
+                        setSearchInput('');
+                      }}
+                      className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer shrink-0 ${
+                        isSelected
+                          ? 'bg-purple-700 text-white shadow-xs'
+                          : 'text-slate-500 hover:bg-slate-50 hover:text-purple-700'
                       }`}
                     >
                       <span>{cat.label}</span>

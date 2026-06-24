@@ -5,41 +5,32 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { 
-  Home, 
-  Users, 
-  SearchCode, 
-  Lightbulb, 
-  Gauge, 
-  MessageSquareCode, 
-  LayoutDashboard, 
-  Map,
+import {
+  Home,
+  LayoutDashboard,
   ChevronLeft,
   ChevronRight,
   Flame,
-  UserCog
+  UserCog,
+  Briefcase,
+  Building2,
 } from 'lucide-react';
 import { PageID } from '../types';
 
 interface SidebarProps {
   currentPage: PageID;
   setCurrentPage: (page: PageID) => void;
-  onSearchZhejiangVenus: (category: 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution') => void;
 }
 
-export function Sidebar({ currentPage, setCurrentPage, onSearchZhejiangVenus }: SidebarProps) {
+export function Sidebar({ currentPage, setCurrentPage }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const navItems = [
     { id: 'home' as PageID, label: '首页', icon: Home, desc: '火炬大脑主入口' },
-    { id: 'enterprise' as PageID, label: 'AI企查', icon: SearchCode, desc: '高成长科技企业审查', action: () => onSearchZhejiangVenus('enterprise') },
-    { id: 'technology' as PageID, label: 'AI评审', icon: Gauge, desc: '科技成果专家预评估', action: () => onSearchZhejiangVenus('technology') },
-    { id: 'talent' as PageID, label: 'AI人才', icon: Users, desc: '高端科学家及项目适配', action: () => onSearchZhejiangVenus('talent') },
-    { id: 'policy' as PageID, label: 'AI咨询', icon: MessageSquareCode, desc: '全智能科技法律政策算力', action: () => onSearchZhejiangVenus('policy') },
-    { id: 'finance' as PageID, label: 'AI科创', icon: Lightbulb, desc: '技术流信用衍生信贷模型', action: () => onSearchZhejiangVenus('finance') },
-    { id: 'institution' as PageID, label: 'AI招商', icon: Map, desc: '实验室及大科学平台招引', action: () => onSearchZhejiangVenus('institution') },
-    { id: 'admin' as PageID, label: '后台管理', icon: LayoutDashboard, desc: '浙江火炬驾驶舱仪表盘' },
     { id: 'workspace' as PageID, label: '用户工作台', icon: UserCog, desc: '企业资料与需求管理' },
+    { id: 'institution_workspace' as PageID, label: '机构工作台', icon: Building2, desc: '机构事项与资料管理' },
+    { id: 'ops_workspace' as PageID, label: '运营人员工作台', icon: Briefcase, desc: '需求运营与客户管理' },
+    { id: 'admin' as PageID, label: '后台管理', icon: LayoutDashboard, desc: '浙江火炬驾驶舱仪表盘' },
   ];
 
   return (
@@ -86,13 +77,7 @@ export function Sidebar({ currentPage, setCurrentPage, onSearchZhejiangVenus }: 
             return (
               <div key={item.id} className="relative group">
                 <button
-                  onClick={() => {
-                    if (item.action) {
-                      item.action();
-                    } else {
-                      setCurrentPage(item.id);
-                    }
-                  }}
+                  onClick={() => setCurrentPage(item.id)}
                   className={`w-full flex items-center px-3.5 py-3 rounded-xl transition-all relative ${
                     isActive 
                       ? 'bg-[#F0F5FF] font-semibold text-[#0052D9] border-l-2 border-[#0052D9]' 
