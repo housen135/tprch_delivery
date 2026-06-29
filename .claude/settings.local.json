@@ -1,7 +1,19 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' goto *)",
+      "Bash(mkdir -p \"D:/project/torch_ai/.gstack/design-review/screenshots\")",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' screenshot *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' snapshot *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' js *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' click *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' url *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' perf *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' console *)",
+      "Bash('C:\\\\Users\\\\hou_s/.claude/skills/gstack/browse/dist/browse' responsive *)"
     ]
   }
 }

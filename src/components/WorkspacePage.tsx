@@ -117,6 +117,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
     contactPerson: '', contactPhone: '',
   });
   const [reqSubmitted, setReqSubmitted] = useState(false);
+  const [showAchievementPanel, setShowAchievementPanel] = useState(false);
 
   const handleSave = () => { setIsEditing(false); setSaved(true); setTimeout(() => setSaved(false), 2000); };
   const handleRequirementSubmit = (e: React.FormEvent) => {
@@ -314,7 +315,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
                       {/* Node labels */}
                       <div className="flex items-start mb-1.5">
                         {DEMAND_NODES.map((node, i) => (
-                          <span key={i} className="flex-1 text-center text-sm font-bold" style={{ color: i <= 2 ? NODE_COLORS[i] : '#9CA3AF' }}>
+                          <span key={i} className="flex-1 text-center text-sm font-bold" style={{ color: i <= 4 ? NODE_COLORS[i] : '#9CA3AF' }}>
                             {node}
                           </span>
                         ))}
@@ -325,10 +326,10 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
                           <React.Fragment key={i}>
                             {/* Node */}
                             <div className="relative flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
-                              {i <= 2 ? (
-                                <div className={`relative flex items-center justify-center ${i === 2 ? 'ripple-node' : ''}`}
-                                  style={{ color: NODE_COLORS[2] } as React.CSSProperties}>
-                                  <div className="rounded-full z-10" style={{ width: i === 2 ? 14 : 12, height: i === 2 ? 14 : 12, backgroundColor: NODE_COLORS[i] }} />
+                              {i <= 4 ? (
+                                <div className={`relative flex items-center justify-center ${i === 4 ? 'ripple-node' : ''}`}
+                                  style={{ color: NODE_COLORS[4] } as React.CSSProperties}>
+                                  <div className="rounded-full z-10" style={{ width: i === 4 ? 14 : 12, height: i === 4 ? 14 : 12, backgroundColor: NODE_COLORS[i] }} />
                                 </div>
                               ) : (
                                 <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
@@ -336,7 +337,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
                             </div>
                             {/* Segment */}
                             {i < 5 && (
-                              <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: i < 2 ? SEGMENT_COLORS[i] : '#E5E7EB' }} />
+                              <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: i < 4 ? SEGMENT_COLORS[i] : '#E5E7EB' }} />
                             )}
                           </React.Fragment>
                         ))}
@@ -345,12 +346,17 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
 
                     <hr className="border-slate-100" />
 
-                    {/* 最新反馈 */}
+                    {/* 信息条 */}
                     <div>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新反馈</p>
-                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                        <p className="text-sm text-amber-800">已通过技术经理人联系 XXXXX公司，请耐心等待后续沟通</p>
-                      </div>
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新信息</p>
+                      <button onClick={() => setShowAchievementPanel(true)}
+                        className="w-full text-left p-4 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors group">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-bold text-blue-800">查看推荐成果与备选方案联系方式</span>
+                          <span className="text-xs text-blue-500 group-hover:text-blue-700 transition-colors">展开详情 →</span>
+                        </div>
+                        <p className="text-xs text-blue-600 mt-1">已匹配 1 项推荐成果，3 项备选方案</p>
+                      </button>
                     </div>
                   </div>
 
@@ -665,6 +671,67 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
       <AddModal open={modal?.type === 'copyright'} title="添加软件著作权"
         fields={[{ label: '登记号', key: 'number', placeholder: '如：2024SR0999964' }, { label: '软件名称', key: 'name', placeholder: '软件名称' }, { label: '登记日期', key: 'date', placeholder: '如：2024-07-15' }]}
         onSave={data => addItem('copyright', data)} onClose={() => setModal(null)} />
+
+      {/* 成果匹配弹窗 */}
+      {showAchievementPanel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+          <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-white shadow-2xl border border-slate-200">
+            <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
+              <h3 className="text-base font-black text-slate-900">成果匹配详情</h3>
+              <button onClick={() => setShowAchievementPanel(false)} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+                <X className="w-5 h-5 text-slate-500" />
+              </button>
+            </div>
+            <div className="p-6 space-y-6">
+              <div>
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">需求方向</h4>
+                <p className="text-base font-black text-slate-800">三层复合小口径血管支架及其制备技术</p>
+              </div>
+              <hr className="border-slate-100" />
+              <div>
+                <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
+                  <span className="w-1 h-4 bg-amber-500 rounded-full inline-block" />成果推荐
+                </h4>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                  <p className="text-sm font-bold text-slate-800">原创新型抗钙化耐久性介入主动脉瓣膜研发</p>
+                  <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                    <span>南开大学</span>
+                    <span>|</span>
+                    <span>项目负责人：冷希岗、王志红</span>
+                    <span>|</span>
+                    <span>联系方式：135XXXXXXXX</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
+                  <span className="w-1 h-4 bg-slate-400 rounded-full inline-block" />成果备选
+                </h4>
+                <div className="space-y-2">
+                  {[
+                    { name: '主动脉瓣置换的多元辅助诊疗方案', inst: '北京工业大学', phone: '136XXXXXXXX' },
+                    { name: '组织工程异种无支架生物瓣的研制及实验研究', inst: '同济大学', phone: '138XXXXXXXX' },
+                    { name: '聚合物纤维骨架增强型体内工程化血管', inst: '南开大学', contact: '孔德领、王恺', phone: '139XXXXXXXX' },
+                  ].map((alt, i) => (
+                    <div key={i} className="bg-white border border-slate-200 rounded-lg p-4">
+                      <p className="text-sm font-bold text-slate-800">{alt.name}</p>
+                      <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                        <span>{alt.inst}</span>
+                        {alt.contact && <><span>|</span><span>{alt.contact}</span></>}
+                        <span>|</span>
+                        <span>{alt.phone}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex justify-end pt-2 border-t border-slate-100">
+                <button onClick={() => setShowAchievementPanel(false)} className="px-4 py-2 bg-[#0052D9] hover:bg-[#0042A9] text-white text-xs font-bold rounded-lg cursor-pointer transition-colors">关闭</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
     </>
   );

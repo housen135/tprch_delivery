@@ -30,6 +30,7 @@ export function InstitutionWorkspacePage() {
     contactPerson: '', contactPhone: '',
   });
   const [reqSubmitted, setReqSubmitted] = useState(false);
+  const [checkedCoopItems, setCheckedCoopItems] = useState<boolean[]>([true, true, true, false, false, false]);
 
   const handleRequirementSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -380,10 +381,10 @@ export function InstitutionWorkspacePage() {
                 </div>
               </div>
 
-              {/* 2. 能力与赛道 */}
+              {/* 2. 行业赛道 */}
               <div>
                 <h3 className="text-sm font-black text-slate-800 mb-4 flex items-center gap-2">
-                  <span className="w-1 h-4 bg-[#8B5CF6] rounded-full inline-block" />能力与赛道
+                  <span className="w-1 h-4 bg-[#8B5CF6] rounded-full inline-block" />行业赛道
                 </h3>
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 space-y-4">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -431,10 +432,67 @@ export function InstitutionWorkspacePage() {
                 </div>
               </div>
 
-              {/* 3. 团队与经理人 */}
+              {/* 3. 技术与能力 */}
               <div>
                 <h3 className="text-sm font-black text-slate-800 mb-4 flex items-center gap-2">
-                  <span className="w-1 h-4 bg-emerald-500 rounded-full inline-block" />团队与经理人
+                  <span className="w-1 h-4 bg-cyan-500 rounded-full inline-block" />技术与能力
+                </h3>
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-5 space-y-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-slate-500 shrink-0">研究方向</span>
+                    {['新能源电池方向', '电池系统管理与智能运维'].map(tag => (
+                      <span key={tag} className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        {tag}
+                        <button className="text-slate-400 hover:text-red-500 cursor-pointer text-[10px]">✕</button>
+                      </span>
+                    ))}
+                    <input type="text" placeholder="+ 添加" className="w-20 text-xs px-2 py-1 border border-dashed border-slate-300 rounded-lg outline-hidden focus:border-[#0052D9] bg-transparent" />
+                  </div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-slate-500 shrink-0">实验平台</span>
+                    {['材料合成与表征实验室', '电化学测试与分析中心'].map(tag => (
+                      <span key={tag} className="px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                        {tag}
+                        <button className="text-slate-400 hover:text-red-500 cursor-pointer text-[10px]">✕</button>
+                      </span>
+                    ))}
+                    <input type="text" placeholder="+ 添加" className="w-20 text-xs px-2 py-1 border border-dashed border-slate-300 rounded-lg outline-hidden focus:border-[#0052D9] bg-transparent" />
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-slate-500 block mb-2">可合作内容 <span className="text-slate-400 font-normal">（勾选后填写内容）</span></span>
+                    <div className="space-y-2">
+                      {[
+                        { tag: '关键技术联合攻关', detail: '针对高比能材料、固态电解质、极速充电、热安全防控等"卡脖子"难题，设立企业联合实验室或技术开发项目。' },
+                        { tag: '专利成果转化与许可', detail: '寻求企业合作进行中试放大与产业化落地。' },
+                        { tag: '人才联合培养与输送', detail: '建立研究生联合培养基地。' },
+                        { tag: '联合申报重大科研项目', detail: '' },
+                        { tag: '检测与标准共建', detail: '' },
+                        { tag: '其他技术合作', detail: '' },
+                      ].map((coop, i) => {
+                        const isChecked = checkedCoopItems[i];
+                        return (
+                        <div key={i} className="bg-white border border-slate-200 rounded-lg px-4 py-3 flex items-start gap-3">
+                          <span onClick={() => setCheckedCoopItems(prev => prev.map((v, idx) => idx === i ? !v : v))}
+                            className={`w-5 h-5 rounded-sm border-2 flex items-center justify-center shrink-0 mt-0.5 cursor-pointer text-[10px] font-bold transition-colors ${isChecked ? 'border-[#0052D9] bg-[#0052D9] text-white' : 'border-slate-300 bg-white text-transparent hover:border-[#0052D9]'}`}>
+                            {isChecked ? '✔' : ''}
+                          </span>
+                          <div className="flex-1">
+                            <span className="text-xs font-bold text-[#0052D9] bg-[#F0F5FF] px-2 py-0.5 rounded-sm">{coop.tag}</span>
+                            <input type="text" defaultValue={coop.detail} disabled={!isChecked}
+                              className={`w-full mt-1.5 text-xs bg-transparent outline-hidden px-1 py-0.5 border-b border-transparent ${isChecked ? 'text-slate-600 hover:border-slate-300 focus:border-[#0052D9]' : 'text-slate-300 cursor-not-allowed'}`} />
+                          </div>
+                        </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. 团队与经理人 */}
+              <div>
+                <h3 className="text-sm font-black text-slate-800 mb-4 flex items-center gap-2">
+                  <span className="w-1 h-4 bg-emerald-500 rounded-full inline-block" />团队介绍
                 </h3>
                 <div className="space-y-3">
                   {[
@@ -561,10 +619,16 @@ export function InstitutionWorkspacePage() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-bold text-slate-500 shrink-0">自动接受匹配</span>
-                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold">
-                      <span className="text-emerald-600">✅ 开启</span>
-                      <input type="checkbox" defaultChecked className="accent-emerald-600" />
-                    </label>
+                    <div className="flex items-center gap-3">
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                        <input type="radio" name="autoMatch" defaultChecked className="accent-emerald-600" />
+                        <span className="text-emerald-600">✅ 开启</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                        <input type="radio" name="autoMatch" className="accent-slate-400" />
+                        <span className="text-slate-400">❌ 关闭</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -824,7 +888,7 @@ export function InstitutionWorkspacePage() {
                         { step: '③ 考察', desc: '提供《技术/财务尽调清单》、《现场考察记录标准化表格》。' },
                         { step: '④ 技术审核', desc: '调动火炬专家库（高校/研究院）进行技术先进性评审，出具《第三方技术评估意见书》。' },
                         { step: '⑤ 签约', desc: '提供《投资协议》法务审核服务（火炬合作律所）、签约仪式策划/场地。' },
-                        { step: '⑥ 宣传', desc: '提供火炬公众号/合作媒体发稿、对接后续政府补贴申报通道。' },
+                        { step: '⑥ 投后', desc: '提供火炬公众号/合作媒体发稿、对接后续政策补贴、项目申报通道。' },
                       ].map((svc, i) => (
                         <div key={i} className="bg-slate-50 border border-slate-200 rounded-lg p-3">
                           <p className="text-xs font-bold text-[#0052D9]">{svc.step}</p>

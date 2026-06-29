@@ -233,6 +233,7 @@ export function OpsWorkspacePage() {
   const [confirmResult, setConfirmResult] = useState<'完成' | '延期' | null>(null);
   const [confirmRemark, setConfirmRemark] = useState('');
   const [demandStatusOverrides, setDemandStatusOverrides] = useState<Record<string, string>>({});
+  const [processDemandId, setProcessDemandId] = useState<string | null>(null);
   const [corporations, setCorporations] = useState<CorporationRecord[]>(MOCK_CORPORATIONS);
 
   const handleApprove = (id: string) => {
@@ -296,6 +297,8 @@ export function OpsWorkspacePage() {
       setConfirmDemandId(id);
       setConfirmResult(null);
       setConfirmRemark('');
+    } else if (action === '处理') {
+      setProcessDemandId(id);
     }
   };
   const handleAssignStaff = (staffId: string) => {
@@ -1199,6 +1202,88 @@ export function OpsWorkspacePage() {
             </div>
           </div>
         )}
+
+        {/* 处理面板 */}
+        {processDemandId && (() => {
+          const demand = MOCK_DEMANDS.find(d => d.id === processDemandId) || MOCK_DEMANDS[2];
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
+              <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-white shadow-2xl border border-slate-200">
+                <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
+                  <h3 className="text-base font-black text-slate-900">处理事项</h3>
+                  <button onClick={() => setProcessDemandId(null)} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+                    <X className="w-5 h-5 text-slate-500" />
+                  </button>
+                </div>
+                <div className="p-6 space-y-6">
+                  {/* 需求方向 */}
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">需求方向</h4>
+                    <p className="text-base font-black text-slate-800">{demand.subject}</p>
+                    <p className="text-xs text-slate-400 mt-1">客户：{demand.clientName}</p>
+                  </div>
+
+                  <hr className="border-slate-100" />
+
+                  {/* 成果推荐 */}
+                  <div>
+                    <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
+                      <span className="w-1 h-4 bg-amber-500 rounded-full inline-block" />成果推荐
+                    </h4>
+                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                      <p className="text-sm font-bold text-slate-800">原创新型抗钙化耐久性介入主动脉瓣膜研发</p>
+                      <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                        <span>南开大学</span>
+                        <span>|</span>
+                        <span>项目负责人：冷希岗、王志红</span>
+                        <span>|</span>
+                        <span>联系方式：135XXXXXXXX</span>
+                      </div>
+                      <div className="flex gap-2 mt-3">
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 成果备选 */}
+                  <div>
+                    <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
+                      <span className="w-1 h-4 bg-slate-400 rounded-full inline-block" />成果备选
+                    </h4>
+                    <div className="space-y-2">
+                      {[
+                        { name: '主动脉瓣置换的多元辅助诊疗方案', inst: '北京工业大学', contact: '', phone: '136XXXXXXXX' },
+                        { name: '组织工程异种无支架生物瓣的研制及实验研究', inst: '同济大学', contact: '', phone: '138XXXXXXXX' },
+                        { name: '聚合物纤维骨架增强型体内工程化血管', inst: '南开大学', contact: '孔德领、王恺', phone: '139XXXXXXXX' },
+                      ].map((alt, i) => (
+                        <div key={i} className="bg-white border border-slate-200 rounded-lg p-4 flex items-center justify-between">
+                          <div>
+                            <p className="text-sm font-bold text-slate-800">{alt.name}</p>
+                            <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
+                              <span>{alt.inst}</span>
+                              {alt.contact && <><span>|</span><span>{alt.contact}</span></>}
+                              <span>|</span>
+                              <span>{alt.phone}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button onClick={() => setProcessDemandId(null)}
+                      className="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold rounded-lg cursor-pointer">关闭</button>
+                    <button onClick={() => {
+                      setCompletedActions(prev => ({ ...prev, [processDemandId]: [...(prev[processDemandId] || []), '处理'] }));
+                      setProcessDemandId(null);
+                    }}
+                      className="px-4 py-2 bg-[#0052D9] hover:bg-[#0042A9] text-white text-xs font-bold rounded-lg cursor-pointer transition-colors">完成处理</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 已受理 Toast */}
         {acceptedMsg && (
