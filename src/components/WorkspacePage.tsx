@@ -118,6 +118,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   });
   const [reqSubmitted, setReqSubmitted] = useState(false);
   const [showAchievementPanel, setShowAchievementPanel] = useState(false);
+  const [expandedDemand, setExpandedDemand] = useState<string | null>(null);
 
   const handleSave = () => { setIsEditing(false); setSaved(true); setTimeout(() => setSaved(false), 2000); };
   const handleRequirementSubmit = (e: React.FormEvent) => {
@@ -162,6 +163,11 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   const SEGMENT_COLORS = ['#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981'];
   // Node colors: 6 nodes
   const NODE_COLORS = ['#3B82F6', '#6366F1', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981'];
+
+  const demands = [
+    { id: 'HJ201606110021', subject: '三层复合小口径血管支架及其制备技术', typeLabel: '找技术', statusLabel: '已分配', date: '2026-06-11', deadline: '⚠ 剩余23h', urgent: false, activeNode: 4, typeColor: 'bg-emerald-50 text-emerald-700', statusColor: 'bg-blue-50 text-blue-700', hasAchievement: true, feedback: '' },
+    { id: 'HJ201606120001', subject: '尖兵领雁项目申报咨询', typeLabel: '找政策', statusLabel: '处理中', date: '2026-06-12', deadline: '⚠ 剩余8h', urgent: true, activeNode: 3, typeColor: 'bg-indigo-50 text-indigo-700', statusColor: 'bg-amber-50 text-amber-700', hasAchievement: false, feedback: '已指定专属顾问，24小时内与您联系' },
+  ];
 
   return (
     <>
@@ -265,204 +271,123 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
                 </div>
               </div>
 
-              <div className="flex flex-col gap-8">
-                {/* Card 1 */}
-                <div className="bg-white border border-slate-200 shadow-xs">
-                  {/* Header: 需求编号 */}
-                  <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">需求编号：<span className="text-slate-700 font-mono">HJ201606110021</span></span>
-                  </div>
-                  <div className="px-8 py-6 space-y-6">
-                    {/* 内容摘要 */}
-                    <div>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">内容摘要</p>
-                      <p className="text-base font-black text-slate-800 leading-snug">
-                        三层复合小口径血管支架及其制备技术
-                      </p>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    {/* Row 1: 类型 — 状态 */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">类型</span>
-                        <span className="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold">找技术</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">状态</span>
-                        <span className="px-3 py-1 bg-blue-50 text-blue-700 rounded-lg text-xs font-bold">已分配</span>
-                      </div>
-                    </div>
-
-                    {/* Row 2: 发起时间 — 处理时限 */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">发起时间</span>
-                        <span className="text-xs font-semibold text-slate-700">2026-06-11</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">处理时限</span>
-                        <span className="text-xs font-bold text-amber-500">⚠ 剩余23h</span>
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    {/* 流程进度 */}
-                    <div>
-                      <p className="text-sm font-bold text-slate-700 mb-4">流程进度</p>
-                      {/* Node labels */}
-                      <div className="flex items-start mb-1.5">
-                        {DEMAND_NODES.map((node, i) => (
-                          <span key={i} className="flex-1 text-center text-sm font-bold" style={{ color: i <= 4 ? NODE_COLORS[i] : '#9CA3AF' }}>
-                            {node}
-                          </span>
-                        ))}
-                      </div>
-                      {/* Bar + Nodes */}
-                      <div className="flex items-center px-1">
-                        {DEMAND_NODES.map((_, i) => (
-                          <React.Fragment key={i}>
-                            {/* Node */}
-                            <div className="relative flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
-                              {i <= 4 ? (
-                                <div className={`relative flex items-center justify-center ${i === 4 ? 'ripple-node' : ''}`}
-                                  style={{ color: NODE_COLORS[4] } as React.CSSProperties}>
-                                  <div className="rounded-full z-10" style={{ width: i === 4 ? 14 : 12, height: i === 4 ? 14 : 12, backgroundColor: NODE_COLORS[i] }} />
+              <div className="border border-slate-200">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50/70 border-b border-slate-200">
+                      {['需求编号', '内容/方向', '类型', '当前状态', '发起时间', '处理时限'].map(h => (
+                        <th key={h} className="py-3 px-4 font-bold text-slate-500">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {demands.map((d, i) => (
+                      <React.Fragment key={i}>
+                        <tr onClick={() => setExpandedDemand(expandedDemand === d.id ? null : d.id)}
+                          className={`border-b border-slate-200 hover:bg-slate-50/50 cursor-pointer ${expandedDemand === d.id ? 'bg-blue-50/30' : (i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30')}`}>
+                          <td className="py-3 px-4 font-mono text-slate-600 font-semibold">{d.id}</td>
+                          <td className="py-3 px-4 font-semibold text-slate-800 max-w-xs truncate">{d.subject}</td>
+                          <td className="py-3 px-4 text-slate-800">{d.typeLabel}</td>
+                          <td className="py-3 px-4 text-slate-800">{d.statusLabel}</td>
+                          <td className="py-3 px-4 text-slate-500">{d.date}</td>
+                          <td className="py-3 px-4">
+                            <span className={`text-xs font-bold ${d.urgent ? 'text-red-500' : 'text-amber-500'}`}>{d.deadline}</span>
+                          </td>
+                        </tr>
+                        {expandedDemand === d.id && (
+                          <tr key={d.id + '-detail'}>
+                            <td colSpan={6} className="p-0">
+                              <div className="bg-white border-t-2 border-[#0052D9]/10">
+                                <div className="px-8 py-6 space-y-6">
+                                  <div>
+                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">内容摘要</p>
+                                    <p className="text-base font-black text-slate-800 leading-snug">{d.subject}</p>
+                                  </div>
+                                  <hr className="border-slate-100" />
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-bold text-slate-500">类型</span>
+                                      <span className={`px-3 py-1 rounded-lg text-xs font-bold ${d.typeColor}`}>{d.typeLabel}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-bold text-slate-500">状态</span>
+                                      <span className={`px-3 py-1 rounded-lg text-xs font-bold ${d.statusColor}`}>{d.statusLabel}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-bold text-slate-500">发起时间</span>
+                                      <span className="text-xs font-semibold text-slate-700">{d.date}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs font-bold text-slate-500">处理时限</span>
+                                      <span className={`text-xs font-bold ${d.urgent ? 'text-red-500' : 'text-amber-500'}`}>{d.deadline}</span>
+                                    </div>
+                                  </div>
+                                  <hr className="border-slate-100" />
+                                  <div>
+                                    <p className="text-sm font-bold text-slate-700 mb-4">流程进度</p>
+                                    <div className="flex items-start mb-1.5">
+                                      {DEMAND_NODES.map((node, j) => (
+                                        <span key={j} className="flex-1 text-center text-sm font-bold" style={{ color: j <= d.activeNode ? NODE_COLORS[j] : '#9CA3AF' }}>{node}</span>
+                                      ))}
+                                    </div>
+                                    <div className="flex items-center px-1">
+                                      {DEMAND_NODES.map((_, j) => (
+                                        <React.Fragment key={j}>
+                                          <div className="relative flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
+                                            {j <= d.activeNode ? (
+                                              <div className={`relative flex items-center justify-center ${j === d.activeNode ? 'ripple-node' : ''}`}
+                                                style={{ color: NODE_COLORS[d.activeNode] } as React.CSSProperties}>
+                                                <div className="rounded-full z-10" style={{ width: j === d.activeNode ? 14 : 12, height: j === d.activeNode ? 14 : 12, backgroundColor: NODE_COLORS[j] }} />
+                                              </div>
+                                            ) : (<div className="w-2.5 h-2.5 rounded-full bg-slate-200" />)}
+                                          </div>
+                                          {j < 5 && (
+                                            <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: j < d.activeNode ? SEGMENT_COLORS[j] : '#E5E7EB' }} />
+                                          )}
+                                        </React.Fragment>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <hr className="border-slate-100" />
+                                  {d.hasAchievement ? (
+                                    <div>
+                                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">匹配信息</p>
+                                      <button onClick={() => setShowAchievementPanel(true)}
+                                        className="w-full text-left p-4 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors group">
+                                        <div className="flex items-center justify-between">
+                                          <span className="text-sm font-bold text-blue-800">查看推荐成果与备选方案</span>
+                                          <span className="text-xs text-blue-500 group-hover:text-blue-700 transition-colors">展开详情 →</span>
+                                        </div>
+                                        <p className="text-xs text-blue-600 mt-1">已匹配 1 项推荐成果，3 项备选方案</p>
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div>
+                                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新反馈</p>
+                                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                                        <p className="text-sm text-amber-800">{d.feedback}</p>
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
-                              ) : (
-                                <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-                              )}
-                            </div>
-                            {/* Segment */}
-                            {i < 5 && (
-                              <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: i < 4 ? SEGMENT_COLORS[i] : '#E5E7EB' }} />
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    {/* 信息条 */}
-                    <div>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新信息</p>
-                      <button onClick={() => setShowAchievementPanel(true)}
-                        className="w-full text-left p-4 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors group">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-blue-800">查看推荐成果与备选方案联系方式</span>
-                          <span className="text-xs text-blue-500 group-hover:text-blue-700 transition-colors">展开详情 →</span>
-                        </div>
-                        <p className="text-xs text-blue-600 mt-1">已匹配 1 项推荐成果，3 项备选方案</p>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* 操作按钮 */}
-                  <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <button className="flex items-center gap-1.5 px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-400 cursor-pointer transition-colors bg-white">
-                      <Upload className="w-4 h-4" />补充资料
-                    </button>
-                    <button className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 cursor-pointer transition-colors">
-                      <MessageCircle className="w-4 h-4" />联系客服
-                    </button>
-                  </div>
-                </div>
-
-                {/* Card 2 */}
-                <div className="bg-white border border-slate-200 shadow-xs">
-                  {/* Header: 需求编号 */}
-                  <div className="px-8 py-4 border-b border-slate-100 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400">需求编号：<span className="text-slate-700 font-mono">HJ201606120001</span></span>
-                  </div>
-                  <div className="px-8 py-6 space-y-6">
-                    <div>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">内容摘要</p>
-                      <p className="text-base font-black text-slate-800 leading-snug">
-                        尖兵领雁项目申报咨询
-                      </p>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    {/* Row 1: 类型 — 状态 */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">类型</span>
-                        <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">找政策</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">状态</span>
-                        <span className="px-3 py-1 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold">处理中</span>
-                      </div>
-                    </div>
-
-                    {/* Row 2: 发起时间 — 处理时限 */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">发起时间</span>
-                        <span className="text-xs font-semibold text-slate-700">2026-06-12</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500">处理时限</span>
-                        <span className="text-xs font-bold text-red-500">⚠ 剩余8h</span>
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    {/* 流程进度 */}
-                    <div>
-                      <p className="text-sm font-bold text-slate-700 mb-4">流程进度</p>
-                      <div className="flex items-start mb-1.5">
-                        {DEMAND_NODES.map((node, i) => (
-                          <span key={i} className="flex-1 text-center text-sm font-bold" style={{ color: i <= 3 ? NODE_COLORS[i] : '#9CA3AF' }}>
-                            {node}
-                          </span>
-                        ))}
-                      </div>
-                      <div className="flex items-center px-1">
-                        {DEMAND_NODES.map((_, i) => (
-                          <React.Fragment key={i}>
-                            <div className="relative flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
-                              {i <= 3 ? (
-                                <div className={`relative flex items-center justify-center ${i === 3 ? 'ripple-node' : ''}`}
-                                  style={{ color: NODE_COLORS[3] } as React.CSSProperties}>
-                                  <div className="rounded-full z-10" style={{ width: i === 3 ? 14 : 12, height: i === 3 ? 14 : 12, backgroundColor: NODE_COLORS[i] }} />
+                                <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+                                  <button className="flex items-center gap-1.5 px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-400 cursor-pointer transition-colors bg-white">
+                                    <Upload className="w-4 h-4" />补充资料
+                                  </button>
+                                  <button className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 cursor-pointer transition-colors">
+                                    <MessageCircle className="w-4 h-4" />联系客服
+                                  </button>
                                 </div>
-                              ) : (
-                                <div className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-                              )}
-                            </div>
-                            {i < 5 && (
-                              <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: i < 3 ? SEGMENT_COLORS[i] : '#E5E7EB' }} />
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    </div>
-
-                    <hr className="border-slate-100" />
-
-                    <div>
-                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新反馈</p>
-                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                        <p className="text-sm text-amber-800">已指定专属顾问，24小时内与您联系</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <button className="flex items-center gap-1.5 px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-400 cursor-pointer transition-colors bg-white">
-                      <Upload className="w-4 h-4" />补充资料
-                    </button>
-                    <button className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 cursor-pointer transition-colors">
-                      <MessageCircle className="w-4 h-4" />联系客服
-                    </button>
-                  </div>
-                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
