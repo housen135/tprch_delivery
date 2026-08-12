@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Building2,
@@ -34,6 +34,62 @@ export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
   const [selectedKeyword, setSelectedKeyword] = useState<string | null>(null);
   const [matchStep, setMatchStep] = useState<'idle' | 'searching' | 'matching' | 'results'>('idle');
   const [selectedTech, setSelectedTech] = useState<TechnologyMatch | null>(null);
+  const [streaming, setStreaming] = useState(false);
+  const [displayedContent, setDisplayedContent] = useState(analysisContent);
+  const streamTimerRef = useRef<number | null>(null);
+
+  const techTopics = [
+    '瓣膜产品全生命周期追溯与质量管理',
+    '瓣膜感染预防与抗菌涂层技术开发',
+    '瓣膜血流动力学模拟与优化设计',
+    '主动脉输送及支架解决方案',
+    '经导管主动脉瓣膜系统创新技术与新产品开发',
+    '智能影像导航与精准定位系统集成',
+    '主动脉瓣膜生物材料优化与耐久性提升',
+    '介入手术机器人与远程操作技术研发',
+  ];
+
+  const topicContentMap: Record<string, string> = {
+    '瓣膜产品全生命周期追溯与质量管理':
+      '随着启明医疗瓣膜产品在全球市场的推广，建立完善的产品全生命周期追溯体系至关重要。应用物联网、区块链等技术，实现瓣膜从原材料采购、生产加工、检验检测、出厂销售到患者植入、随访维护等环节的全程信息化管理。确保任何质量问题可迅速溯源，及时采取纠正措施，保障患者安全。同时，优化质量管理体系，引入AI辅助质量控制、预测性维护等先进技术，提升生产效率与产品质量一致性，增强市场竞争力。',
+    '瓣膜感染预防与抗菌涂层技术开发':
+      '虽然经导管瓣膜置换术具有微创优势，但植入物感染仍是不容忽视的风险。启明医疗应研发具有高效抗菌性能且生物相容性良好的涂层材料，应用于瓣膜及输送系统表面，有效抑制细菌粘附、生长和生物膜形成。同时，研究涂层的长期稳定性和药物释放机制，确保其在整个瓣膜生命周期内保持有效的抗菌活性。此外，进行体内、体外抗菌性能测试及生物安全性评估，为涂层技术的临床应用提供充分证据。',
+  };
+
+  const [activeTopic, setActiveTopic] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (streamTimerRef.current) {
+        window.clearTimeout(streamTimerRef.current);
+      }
+    };
+  }, []);
+
+  const startStreamingContent = (content: string) => {
+    if (streamTimerRef.current) {
+      window.clearTimeout(streamTimerRef.current);
+    }
+
+    setDisplayedContent('');
+    setStreaming(true);
+
+    const words = content.split(/(\s+)/);
+    let index = 0;
+
+    const streamNext = () => {
+      if (index >= words.length) {
+        setStreaming(false);
+        setAnalysisContent(content);
+        return;
+      }
+      setDisplayedContent((prev) => prev + words[index]);
+      index += 1;
+      streamTimerRef.current = window.setTimeout(streamNext, 35);
+    };
+
+    streamNext();
+  };
 
   const getMatchedTechnologies = () => {
     return TECH_MATCH_DATABASE["default"];
@@ -94,14 +150,40 @@ export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
       <div className="bg-white border border-[#E5E7EB] rounded-2xl p-6 shadow-xs space-y-4">
         <div className="border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2 mb-1.5">
-            <h3 className="text-base font-black text-[#0052D9] leading-snug">{searchKeyword}</h3>
+            <h3 className="text-base font-black text-[#0052D9] leading-snug">潜在需求</h3>
           </div>
           <span className="text-xs text-slate-400 font-semibold">技术方向检索 · AI深度分析</span>
         </div>
 
+        {/* 技术方向选择 */}
+        <div className="flex flex-wrap gap-2">
+          {techTopics.map((topic, idx) => (
+            <button
+              key={idx}
+              onClick={() => {
+                setActiveTopic(topic);
+                const content = topicContentMap[topic] ?? `技术分析：${topic}…`;
+                startStreamingContent(content);
+              }}
+              className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
+                activeTopic === topic
+                  ? 'bg-[#0052D9] text-white border-[#0052D9]'
+                  : 'bg-white text-slate-600 border-slate-200 hover:border-[#0052D9] hover:text-[#0052D9]'
+              }`}
+            >
+              {topic}
+            </button>
+          ))}
+        </div>
+
         <textarea
-          value={analysisContent}
-          onChange={(e) => setAnalysisContent(e.target.value)}
+          value={streaming ? displayedContent : analysisContent}
+          onChange={(e) => {
+            setAnalysisContent(e.target.value);
+            if (!streaming) {
+              setDisplayedContent(e.target.value);
+            }
+          }}
           rows={14}
           className="w-full px-4 py-3 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed font-medium resize-y focus:outline-hidden focus:border-[#0052D9] focus:ring-2 focus:ring-[#0052D9]/10 transition-all"
         />

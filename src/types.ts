@@ -4,10 +4,10 @@
  */
 
 // Search/Platform Categories
-export type PlatformCategory = 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis' | 'investment_promotion' | 'industry_chain_map' | 'investment_list' | 'special_list' | 'capital_investment_cat' | 'bank_risk_analysis';
+export type PlatformCategory = 'enterprise' | 'technology' | 'talent' | 'institution' | 'demand';
 
 // Router Navigation Pages
-export type PageID = 'home' | 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution' | 'enterprise_analysis' | 'investment_analysis' | 'project_analysis' | 'investment_promotion' | 'capital_investment' | 'industry_chain' | 'special_list_page' | 'list_detail' | 'certification' | 'admin' | 'workspace' | 'ops_workspace' | 'institution_workspace';
+export type PageID = 'home' | 'search' | 'enterprise' | 'enterprise_match' | 'demand_match' | 'technology' | 'talent' | 'institution' | 'think_tank' | 'certification' | 'admin' | 'workspace' | 'ops_workspace' | 'institution_workspace';
 
 // Search History Type
 export interface SearchHistoryItem {
@@ -137,25 +137,6 @@ export interface TechnologyMatch {
     title: string;
     desc: string;
   }[];
-}
-
-// Policy Item Type
-export interface PolicyItem {
-  id: string;
-  title: string;
-  source: string;
-  date: string;
-}
-
-// Financial Credit Type
-export interface FinanceItem {
-  bank: string;
-  product: string;
-  description: string;
-  type: string;
-  term: string;
-  repayment: string;
-  limit: string;
 }
 
 // Institution Item Type
@@ -383,51 +364,6 @@ export const TALENTS_DATABASE: TalentItem[] = [
         description: "通过临床高灵敏显像，追踪瓣膜置换术后冠脉顺应性变化及中医药干预后微血管新生指数，建立全疗程主动闭环保障方案。"
       }
     ]
-  }
-];
-
-export const POLICIES_DATABASE: PolicyItem[] = [
-  {
-    id: "policy-1",
-    title: "【浙江省】浙江省科学技术厅印发《关于支持企业主导实施省“尖兵”“领雁”项目的若干措施（试行）》的通知",
-    source: "浙江省科学技术厅",
-    date: "2026-03-30"
-  },
-  {
-    id: "policy-2",
-    title: "关于印发《浙江省“315”科技创新体系建设工程2026 年工作计划》的通知",
-    source: "浙江省科学技术厅",
-    date: "2026-02-03"
-  }
-];
-
-export const FINANCE_DATABASE: FinanceItem[] = [
-  {
-    bank: "中国建设银行",
-    product: "善新贷",
-    description: "面向专精特新、高新技术、科技型等小微企业，纯信用贷款。",
-    type: "纯信用",
-    term: "3年（1-3年）",
-    repayment: "先息后本，随借随还",
-    limit: "1000万元"
-  },
-  {
-    bank: "北京银行",
-    product: "领航e贷 / 领航AI贷",
-    description: "为“专精特新”企业量身打造的线上信用贷款产品，流程便捷，最快5分钟可出额度。",
-    type: "信用",
-    term: "—",
-    repayment: "—",
-    limit: "1000万-2000万元"
-  },
-  {
-    bank: "招商银行",
-    product: "科创贷",
-    description: "面向专精特新、国家高新技术企业等，关注企业科创属性及创新能力，纯信用、可循环使用。",
-    type: "纯信用为主，辅以自然人担保、融资担保公司担保等",
-    term: "12个月",
-    repayment: "随借随还",
-    limit: "3000万元"
   }
 ];
 

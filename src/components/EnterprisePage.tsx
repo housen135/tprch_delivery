@@ -124,17 +124,15 @@ export function EnterprisePage({ onNavigateToCategory }: EnterprisePageProps) {
         {/* Header */}
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <img src="/huoju.png" alt="火炬" className="w-5 h-5 object-contain" />
-          <h3 className="text-base font-black text-[#0052D9]">企业个性化服务</h3>
+          <h3 className="text-base font-black text-[#0052D9]">两新融合赋能服务</h3>
         </div>
 
-        {/* 5 Five Dynamic Matching Panels */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+        {/* 3 Dynamic Matching Panels */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
         {[
-          { label: '技术匹配', theme: 'text-white bg-[#0052D9] border-[#0043B5]', cat: 'technology' as PlatformCategory, desc: '精准链接技术供需' },
-          { label: '政策适配', theme: 'text-white bg-emerald-500 border-emerald-600', cat: 'policy' as PlatformCategory, desc: '智能匹配政策红利' },
-          { label: '人才资源', theme: 'text-white bg-violet-500 border-violet-600', cat: 'talent' as PlatformCategory, desc: '汇聚全球创新英才' },
-          { label: '资金服务', theme: 'text-white bg-orange-500 border-orange-600', cat: 'finance' as PlatformCategory, desc: '融通资本加速成长' },
-          { label: '机构推荐', theme: 'text-white bg-rose-400 border-rose-500', cat: 'institution' as PlatformCategory, desc: '优选伙伴全程赋能' },
+          { label: '技术探索', theme: 'text-white bg-[#0052D9] border-[#0043B5]', cat: 'technology' as PlatformCategory, desc: '精准链接技术供需' },
+          { label: '人才智库', theme: 'text-white bg-violet-500 border-violet-600', cat: 'talent' as PlatformCategory, desc: '汇聚全球创新英才' },
+          { label: '机构导航', theme: 'text-white bg-rose-400 border-rose-500', cat: 'institution' as PlatformCategory, desc: '优选伙伴全程赋能' },
         ].map((panel, idx) => (
           <button
             key={idx}

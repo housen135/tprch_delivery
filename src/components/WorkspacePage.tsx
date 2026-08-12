@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Building2,
   Phone,
@@ -24,6 +24,7 @@ import {
   Sparkles,
   MessageCircle,
   Upload,
+  Boxes,
 } from 'lucide-react';
 
 interface ProductItem { name: string; description: string; }
@@ -37,7 +38,7 @@ interface WorkspacePageProps {
   initialTab?: TabId;
 }
 
-type TabId = 'demand_pool' | 'profile' | 'requirement' | 'history';
+type TabId = 'demand_pool' | 'profile' | 'requirement' | 'resource_supply' | 'history';
 
 function AddModal({ open, title, fields, onSave, onClose }: {
   open: boolean; title: string;
@@ -86,6 +87,11 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   const [isEditing, setIsEditing] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  // 外部请求切换标签（如首页「发布需求」→ 需求填报）时跟随
+  useEffect(() => {
+    if (initialTab) setActiveTab(initialTab);
+  }, [initialTab]);
+
   // Basic info
   const [basicInfo, setBasicInfo] = useState({
     contactPerson: '王科技', contactPhone: '13858000888',
@@ -119,6 +125,44 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   const [reqSubmitted, setReqSubmitted] = useState(false);
   const [showAchievementPanel, setShowAchievementPanel] = useState(false);
   const [expandedDemand, setExpandedDemand] = useState<string | null>(null);
+
+  // 资源供给 —— 表单
+  const [resourceForm, setResourceForm] = useState({
+    industries: [] as string[],
+    techAbility: '',
+    products: '',
+    teamIntro: '',
+  });
+  const [resourceSubmitted, setResourceSubmitted] = useState(false);
+  const [customIndustryInput, setCustomIndustryInput] = useState('');
+
+  const INDUSTRY_OPTIONS = ['集成电路', '新材料', '数字经济', '光伏', '环保能源', '高端装备', '生物医药'];
+  const toggleIndustry = (value: string) => {
+    setResourceForm(prev => ({
+      ...prev,
+      industries: prev.industries.includes(value) ? prev.industries.filter(v => v !== value) : [...prev.industries, value],
+    }));
+  };
+  // 用户自定义行业/领域：输入后回车或点添加，追加为可选 chip
+  const addCustomIndustry = () => {
+    const val = customIndustryInput.trim();
+    if (!val) return;
+    if (!resourceForm.industries.includes(val)) {
+      setResourceForm(prev => ({ ...prev, industries: [...prev.industries, val] }));
+    }
+    setCustomIndustryInput('');
+  };
+  // 渲染的行业 chip：预设项 + 已选的自定义项（去重）
+  const industryChips = Array.from(new Set([...INDUSTRY_OPTIONS, ...resourceForm.industries]));
+  const handleResourceSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (resourceForm.industries.length === 0) return;
+    setResourceSubmitted(true);
+    setTimeout(() => {
+      setResourceForm({ industries: [], techAbility: '', products: '', teamIntro: '' });
+      setResourceSubmitted(false);
+    }, 2000);
+  };
 
   const handleSave = () => { setIsEditing(false); setSaved(true); setTimeout(() => setSaved(false), 2000); };
   const handleRequirementSubmit = (e: React.FormEvent) => {
@@ -154,6 +198,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
     { id: 'demand_pool', label: '需求池', icon: Sparkles },
     { id: 'profile', label: '修改企业资料', icon: Edit3 },
     { id: 'requirement', label: '需求填报', icon: Send },
+    { id: 'resource_supply', label: '资源供给', icon: Boxes },
     { id: 'history', label: '搜索记录', icon: Clock },
   ];
 
@@ -166,7 +211,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
 
   const demands = [
     { id: 'HJ201606110021', subject: '三层复合小口径血管支架及其制备技术', typeLabel: '找技术', statusLabel: '已分配', date: '2026-06-11', deadline: '⚠ 剩余23h', urgent: false, activeNode: 4, typeColor: 'bg-emerald-50 text-emerald-700', statusColor: 'bg-blue-50 text-blue-700', hasAchievement: true, feedback: '' },
-    { id: 'HJ201606120001', subject: '尖兵领雁项目申报咨询', typeLabel: '找政策', statusLabel: '处理中', date: '2026-06-12', deadline: '⚠ 剩余8h', urgent: true, activeNode: 3, typeColor: 'bg-indigo-50 text-indigo-700', statusColor: 'bg-amber-50 text-amber-700', hasAchievement: false, feedback: '已指定专属顾问，24小时内与您联系' },
+    { id: 'HJ201606120001', subject: '高导热陶瓷基板产业化工艺专家', typeLabel: '找人才', statusLabel: '处理中', date: '2026-06-12', deadline: '⚠ 剩余8h', urgent: true, activeNode: 3, typeColor: 'bg-violet-50 text-violet-700', statusColor: 'bg-amber-50 text-amber-700', hasAchievement: false, feedback: '已指定专属顾问，24小时内与您联系' },
   ];
 
   return (
@@ -541,6 +586,85 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
                 <div className="flex justify-end pt-1">
                   <button type="submit" className="px-5 py-2.5 bg-[#0052D9] hover:bg-[#0042A9] text-white font-bold text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1.5">
                     <Send className="w-3.5 h-3.5" />提交需求
+                  </button>
+                </div>
+              </form>
+            )
+          )}
+
+          {/* Tab: 资源供给 */}
+          {activeTab === 'resource_supply' && (
+            resourceSubmitted ? (
+              <div className="py-12 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto"><CheckCircle className="w-6 h-6" /></div>
+                <h4 className="text-sm font-black text-slate-900">资源供给发布成功</h4>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">您的技术能力、产品与服务信息已提交，将进入资源库供精准匹配。</p>
+              </div>
+            ) : (
+              <form onSubmit={handleResourceSubmit} className="space-y-4">
+                {/* 行业/领域（可填多个） */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">行业/领域 <span className="text-red-500">*</span>（可多选，也可自定义添加）</label>
+                  <div className="flex flex-wrap gap-2">
+                    {industryChips.map(opt => {
+                      const isCustom = !INDUSTRY_OPTIONS.includes(opt);
+                      const isSel = resourceForm.industries.includes(opt);
+                      return (
+                        <button key={opt} type="button" onClick={() => toggleIndustry(opt)}
+                          className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer transition-all flex items-center gap-1 ${isSel ? 'bg-[#0052D9] border-[#0052D9] text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-[#0052D9]'} ${isCustom && !isSel ? 'border-dashed' : ''}`}>
+                          {opt}
+                          {isCustom && <X className="w-2.5 h-2.5 opacity-60" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {/* 自定义添加 */}
+                  <div className="flex items-center gap-2 mt-1">
+                    <input
+                      type="text"
+                      value={customIndustryInput}
+                      onChange={(e) => setCustomIndustryInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomIndustry(); } }}
+                      placeholder="输入其他行业/领域，回车添加"
+                      className="flex-1 max-w-xs px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-[#0052D9] font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={addCustomIndustry}
+                      className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-[#F0F5FF] hover:text-[#0052D9] text-slate-600 text-xs font-semibold border border-slate-200 cursor-pointer transition-colors flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />添加
+                    </button>
+                  </div>
+                </div>
+
+                {/* 技术能力 */}
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-700">技术能力</label>
+                  <textarea value={resourceForm.techAbility} onChange={e => setResourceForm(prev => ({ ...prev, techAbility: e.target.value }))}
+                    placeholder="填写您的高新技术或者科技成果"
+                    rows={3} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-hidden focus:border-[#0052D9] font-medium resize-y" />
+                </div>
+
+                {/* 提供的产品/服务 */}
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-700">提供的产品/服务</label>
+                  <textarea value={resourceForm.products} onChange={e => setResourceForm(prev => ({ ...prev, products: e.target.value }))}
+                    placeholder="请填写您的能提供的产品、产品参数或者服务内容"
+                    rows={3} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-hidden focus:border-[#0052D9] font-medium resize-y" />
+                </div>
+
+                {/* 团队介绍 */}
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-700">团队介绍</label>
+                  <textarea value={resourceForm.teamIntro} onChange={e => setResourceForm(prev => ({ ...prev, teamIntro: e.target.value }))}
+                    placeholder="介绍您的团队"
+                    rows={3} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-hidden focus:border-[#0052D9] font-medium resize-y" />
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button type="submit" className="px-5 py-2.5 bg-[#0052D9] hover:bg-[#0042A9] text-white font-bold text-xs rounded-lg cursor-pointer transition-colors flex items-center gap-1.5">
+                    <Boxes className="w-3.5 h-3.5" />发布资源
                   </button>
                 </div>
               </form>

@@ -12,7 +12,7 @@ interface HeaderProps {
   onLogout: () => void;
   onOpenLogin: () => void;
   setCurrentPage: (page: PageID) => void;
-  onSearchZhejiangVenus: (category: 'enterprise' | 'technology' | 'talent' | 'policy' | 'finance' | 'institution') => void;
+  onSearchZhejiangVenus: (category: 'enterprise' | 'technology' | 'talent' | 'institution') => void;
 }
 
 export function Header({ loggedInCompany, onLogout, onOpenLogin, setCurrentPage, onSearchZhejiangVenus }: HeaderProps) {

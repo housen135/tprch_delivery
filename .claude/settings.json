@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd d:/project/tprch_delivery && rm -v src/components/EnterpriseAnalysisPage.tsx src/components/InvestmentPromotionPage.tsx src/components/CapitalInvestmentPage.tsx src/components/IndustryChainPage.tsx src/components/SpecialListPage.tsx src/components/ListDetailPage.tsx)",
+      "Bash(npx tsc *)",
+      "Read(//c/Users/hou_s/.claude/projects/d--project-tprch-delivery/memory/**)",
+      "Read(//c/Users/hou_s/.claude/projects/d--project-tprch-delivery/memory//**)",
+      "Bash(echo \"EXIT:$?\")"
+    ],
+    "additionalDirectories": [
+      "d:\\project\\tprch_delivery\\src\\components"
+    ]
+  }
+}

@@ -7,24 +7,16 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
-  Sparkles,
   History,
   ArrowRight,
-  FileText,
-  HelpCircle,
   Clock,
   Trash2,
-  TrendingUp,
   Building,
   Wrench,
   UserCheck,
-  Percent,
   Compass,
   ArrowUpRight,
-  BarChart3,
-  Briefcase,
-  Target,
-  Shield,
+  ClipboardList,
 } from 'lucide-react';
 import { PlatformCategory } from '../types';
 
@@ -51,28 +43,14 @@ export function HomeSearch({
   const [searchPrefix, setSearchPrefix] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
 
-  // Categories definition — grouped into two rows
+  // Categories definition — single row of AI检索 categories
   const categories = [
-    { id: 'enterprise' as PlatformCategory, label: '找企业', icon: Building, placeholder: '输入企业名称，如：杭州启明医疗器械股份有限公司...' },
-    { id: 'technology' as PlatformCategory, label: '找技术', icon: Wrench, placeholder: '请简要说明您当前遇到的技术需求或希望突破的创新方向...' },
-    { id: 'talent' as PlatformCategory, label: '找人才', icon: UserCheck, placeholder: '请描述您当前面临的技术难题或希望突破的创新方向...' },
-    { id: 'policy' as PlatformCategory, label: '找政策', icon: FileText, placeholder: '请输入您想寻找的政策类别，如研发补贴、人才引进政策、税收优惠、项目申报等...' },
-    { id: 'finance' as PlatformCategory, label: '找资金', icon: Percent, placeholder: '说请输入您的资金意向如科创信贷、设备担保、项目融资、股权运作...' },
-    { id: 'institution' as PlatformCategory, label: '找机构', icon: Compass, placeholder: '输输入您的技术创新领域方向...' },
-    { id: 'enterprise_analysis' as PlatformCategory, label: '企业深度分析', icon: BarChart3, placeholder: '输入企业名称，生成企业全景深度分析报告...' },
-    { id: 'investment_analysis' as PlatformCategory, label: '投资分析', icon: TrendingUp, placeholder: '输入企业名称/上传项目商业计划书，构建投融资价值评估报告...' },
-    { id: 'bank_risk_analysis' as PlatformCategory, label: '银行类风险分析', icon: Shield, placeholder: '输入企业名称，进行银行类风险评估...' },
-    { id: 'project_analysis' as PlatformCategory, label: '项目分析', icon: Target, placeholder: '上传项目商业计划书，分析项目可行性与风险...' },
-    { id: 'investment_promotion' as PlatformCategory, label: '招引分析', icon: Compass, placeholder: '请输入您的招商目标等各类招商需求...' },
-    { id: 'investment_list' as PlatformCategory, label: '招商清单', icon: Compass, placeholder: '请输入招商引资地区和招引产业....' },
-    { id: 'industry_chain_map' as PlatformCategory, label: '产业链图谱', icon: Compass, placeholder: '查看产业链全景图谱...' },
-    { id: 'special_list' as PlatformCategory, label: '专题榜单', icon: Compass, placeholder: '查看各类专题榜单...' },
-    { id: 'capital_investment_cat' as PlatformCategory, label: '资本招商', icon: Compass, placeholder: '查看投资机构与资本...' },
+    { id: 'enterprise' as PlatformCategory, label: '企业洞察', icon: Building, placeholder: '输入企业名称，如：杭州启明医疗器械股份有限公司...' },
+    { id: 'technology' as PlatformCategory, label: '技术探索', icon: Wrench, placeholder: '请简要说明您当前遇到的技术需求或希望突破的创新方向...' },
+    { id: 'talent' as PlatformCategory, label: '人才智库', icon: UserCheck, placeholder: '请描述您当前面临的技术难题或希望突破的创新方向...' },
+    { id: 'institution' as PlatformCategory, label: '机构导航', icon: Compass, placeholder: '输输入您的技术创新领域方向...' },
+    { id: 'demand' as PlatformCategory, label: '需求分析', icon: ClipboardList, placeholder: '请输入您的需求或上传相关资料' },
   ];
-
-  const searchCategories = categories.slice(0, 6); // AI检索: 找企业～找机构
-  const analysisCategories = categories.slice(6, 10);  // AI分析: 企业深度分析～银行类风险分析
-  const govCategories = categories.slice(10);  // AI助政: 招商～资本招商
 
   const currentCategoryObj = categories.find(c => c.id === activeCategory) || categories[0];
 
@@ -112,11 +90,6 @@ export function HomeSearch({
             ]
           }
         ];
-      case 'policy':
-        return [
-          { bold: '支持企业主导实施省“尖兵”“领雁”项目', normal: '的若干措施（试行）的通知', keyword: '浙江省科学技术厅印发《关于支持企业主导实施省“尖兵”“领雁”项目的若干措施（试行）》的通知' },
-          { bold: '浙江省“315”科技创新体系建设工程', normal: '2026年工作计划的通知', keyword: '关于印发《浙江省“315”科技创新体系建设工程2026 年工作计划》的通知' }
-        ];
       case 'talent':
         return [
           {
@@ -142,66 +115,17 @@ export function HomeSearch({
             ]
           }
         ];
-      case 'finance':
-        return [
-          { bold: '建行善新贷', normal: ' 纯信用 / 3年随借随还 / 最高1000万额度', keyword: '善新贷' },
-          { bold: '北行领航e贷 / AI贷', normal: ' 最快5分钟线上自动化出额度', keyword: '领航e贷' },
-          { bold: '招行科创贷', normal: ' 支持专精特新及国家高企 / 随借随还', keyword: '科创贷' }
-        ];
       case 'institution':
         return [
-          { bold: '心脏大血管外科微创诊疗湖北省工程研究中心', normal: '（武汉东湖路）', keyword: '心脏大血管外科微创诊疗湖北省工程研究中心' },
-          { bold: '心血管系统疾病江西省重点实验室', normal: '（南昌民德路）', keyword: '心血管系统疾病江西省重点实验室' },
-          { bold: '上海市组织工程研究重点实验室', normal: '（黄浦区制造局路）', keyword: '上海市组织工程研究重点实验室' }
+          { bold: '原创新型抗钙化耐久性介入主动脉瓣膜研发', keyword: '原创新型抗钙化耐久性介入主动脉瓣膜研发' },
+          { bold: '主动脉瓣置换的多元辅助诊疗方案', keyword: '主动脉瓣置换的多元辅助诊疗方案' },
+          { bold: '组织工程异种无支架生物瓣的研制及实验研究', keyword: '组织工程异种无支架生物瓣的研制及实验研究' }
         ];
-      case 'enterprise_analysis':
+      case 'demand':
         return [
-          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司深度分析' },
-          { bold: '上海微创心通医疗科技有限公司', normal: '', keyword: '上海微创心通医疗科技有限公司深度分析' }
-        ];
-      case 'investment_analysis':
-        return [
-          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司投资分析' },
-          { bold: '沛嘉医疗科技（苏州）有限公司', normal: '', keyword: '沛嘉医疗科技投资分析' }
-        ];
-      case 'bank_risk_analysis':
-        return [
-          { bold: '杭州启明医疗器械股份有限公司', normal: '', keyword: '杭州启明医疗器械股份有限公司银行风险分析' },
-          { bold: '沛嘉医疗科技（苏州）有限公司', normal: '', keyword: '沛嘉医疗科技银行风险分析' }
-        ];
-      case 'project_analysis':
-        return [
-          { bold: '经导管主动脉瓣膜系统', normal: '', keyword: '经导管主动脉瓣膜系统项目分析' },
-          { bold: '高分子瓣叶材料研发', normal: '', keyword: '高分子瓣叶材料项目分析' }
-        ];
-      case 'investment_promotion':
-        return [
-          { bold: '推荐适合杭州市滨江区人形机器人产业链招引清单', keyword: '杭州市滨江区人形机器人产业链招引' },
-          { bold: '基于汽车零部件百强榜单，筛选适合滨江区招商的目标企业清单', keyword: '汽车零部件百强滨江区招商目标' },
-          { bold: '生成杭州市余杭区高端装备产业链发展分析与招商缺口报告', keyword: '余杭区高端装备产业链招商缺口' },
-          { bold: '基于滨江区现有智能物联龙头企业，梳理上下游可招引的配套企业方向', keyword: '滨江区智能物联上下游配套招引' },
-        ];
-      case 'industry_chain_map':
-        return [
-          { bold: '高端装备制造产业链全景图谱', keyword: '高端装备制造产业链图谱' },
-          { bold: '新能源汽车产业链全景图谱', keyword: '新能源汽车产业链图谱' },
-        ];
-      case 'investment_list':
-        return [
-          { bold: '杭州市余杭区高端装备制造产业链招引清单', keyword: '余杭区高端装备招引清单' },
-          { bold: '浙江省新型储能产业链补链招引清单', keyword: '新型储能补链招引清单' },
-        ];
-      case 'special_list':
-        return [
-          { bold: '领航者·2025低空经济TOP100', keyword: '低空经济TOP100' },
-          { bold: '中国汽车零部件百强榜', keyword: '汽车零部件百强榜' },
-          { bold: '2025中国集成电路创新百强企业', keyword: '集成电路创新百强' },
-        ];
-      case 'capital_investment_cat':
-        return [
-          { bold: '深创投 — 投资金额3,059亿元 共2,129次投资', keyword: '深创投' },
-          { bold: '腾讯投资 — 投资金额14,362亿元 共1,691次投资', keyword: '腾讯投资' },
-          { bold: 'IDG资本 — 投资1,314家', keyword: 'IDG资本' },
+          { bold: '增韧哑光膜的开发', keyword: '增韧哑光膜的开发' },
+          { bold: '易清洁防水涤纶针织面料的研发', keyword: '易清洁防水涤纶针织面料的研发' },
+          { bold: '高收率四氯苯酐水洗工艺研发', keyword: '高收率四氯苯酐水洗工艺研发' }
         ];
       default:
         return [];
@@ -211,7 +135,8 @@ export function HomeSearch({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearchPrefix('');
-    const keyword = searchInput.trim() || '杭州启明医疗器械股份有限公司';
+    const fallback = activeCategory === 'demand' ? '高收率四氯苯酐水洗工艺研发' : '杭州启明医疗器械股份有限公司';
+    const keyword = searchInput.trim() || fallback;
     onAddHistory(keyword);
     onSearch(keyword, activeCategory);
   };
@@ -219,6 +144,10 @@ export function HomeSearch({
   const handleRecommendClick = (keyword: string) => {
     setSearchPrefix('');
     setSearchInput(keyword);
+    // 需求分析：点击推荐直接跳转到需求匹配页
+    if (activeCategory === 'demand') {
+      onSearch(keyword, 'demand');
+    }
   };
 
   return (
@@ -302,11 +231,11 @@ export function HomeSearch({
             <div className="text-xs text-slate-400 font-medium mb-2 px-2">最近搜索</div>
             <div className="flex flex-col gap-0.5">
               {[
-                { cat: '找企业', catColor: 'text-[#0052D9]', text: '上海微创心通医疗科技有限公司' },
-                { cat: '找技术', catColor: 'text-emerald-600', text: '高分子瓣叶材料在经....' },
-                { cat: '找企业', catColor: 'text-[#0052D9]', text: '沛嘉医疗科技（苏州）有限公司' },
-                { cat: '找人才', catColor: 'text-violet-600', text: '章同华 长海医院 无源植介入器械' },
-                { cat: '找技术', catColor: 'text-emerald-600', text: '液压驱动式输送系统中.....' },
+                { cat: '企业洞察', catColor: 'text-[#0052D9]', text: '上海微创心通医疗科技有限公司' },
+                { cat: '技术探索', catColor: 'text-emerald-600', text: '高分子瓣叶材料在经....' },
+                { cat: '企业洞察', catColor: 'text-[#0052D9]', text: '沛嘉医疗科技（苏州）有限公司' },
+                { cat: '人才智库', catColor: 'text-violet-600', text: '章同华 长海医院 无源植介入器械' },
+                { cat: '技术探索', catColor: 'text-emerald-600', text: '液压驱动式输送系统中.....' },
               ].map((item, idx) => (
                 <button
                   key={idx}
@@ -336,11 +265,8 @@ export function HomeSearch({
         {/* Brand Display Typography Section */}
         <div className="text-center mb-10 max-w-xl">
           <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-none mb-3">
-            火炬<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0052D9] to-blue-600"> AI </span>大模型
+            两新融合<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0052D9] to-blue-600">赋能平台</span>
           </h1>
-          <p className="text-sm text-slate-500 font-medium leading-relaxed">
-            浙江火炬生产力促进中心出品。构建服务于客户的AI生态。以智能匹配算法为基石，融聚企业、技术、人才、政策、资金等要素，赋能新质生产力。
-          </p>
         </div>
 
         {/* The Giant Responsive Search Box with inline category tabs */}
@@ -359,26 +285,18 @@ export function HomeSearch({
                 onChange={(e) => { setSearchInput(e.target.value); setSearchPrefix(''); }}
                 className="flex-1 text-slate-800 placeholder:text-slate-400 font-medium bg-transparent focus:outline-hidden text-base"
               />
-              {(() => {
-                const isAnalysis = analysisCategories.some(c => c.id === activeCategory);
-                const isGov = govCategories.some(c => c.id === activeCategory);
-                const btnColor = isGov ? 'bg-purple-700 hover:bg-purple-800' : isAnalysis ? 'bg-red-800 hover:bg-red-900' : 'bg-[#0052D9] hover:bg-[#0042A9]';
-                const btnLabel = isGov ? 'AI助政' : isAnalysis ? 'AI分析' : 'AI智寻';
-                return (
-                  <button
-                    type="submit"
-                    className={`px-5 py-2.5 text-white font-semibold text-sm rounded-xl shadow-xs shrink-0 cursor-pointer transition-all flex items-center gap-1 ${btnColor}`}
-                  >
-                    <span>{btnLabel}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                );
-              })()}
+              <button
+                type="submit"
+                className="px-5 py-2.5 bg-[#0052D9] hover:bg-[#0042A9] text-white font-semibold text-sm rounded-xl shadow-xs shrink-0 cursor-pointer transition-all flex items-center gap-1"
+              >
+                <span>AI智寻</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
             {/* Category tabs at bottom of search box */}
             <div className="border-t border-slate-50">
               {/* Row 1: AI检索 */}
-              <div className="flex items-center gap-1 px-2 pt-2 pb-0.5">
+              <div className="flex items-center gap-1 px-2 pt-2 pb-2">
                 {/* Upload file button at far left */}
                 <button
                   type="button"
@@ -388,8 +306,7 @@ export function HomeSearch({
                   <span className="text-base font-semibold leading-none">+</span>
                 </button>
                 <span className="text-slate-200 select-none">|</span>
-                <span className="text-xs font-bold text-[#0052D9] tracking-wider shrink-0 px-1">AI智寻</span>
-                {searchCategories.map((cat) => {
+                {categories.map((cat) => {
                   const isSelected = activeCategory === cat.id;
                   return (
                     <button
@@ -403,58 +320,6 @@ export function HomeSearch({
                         isSelected
                           ? 'bg-[#0052D9] text-white shadow-xs'
                           : 'text-slate-500 hover:bg-slate-50 hover:text-[#0052D9]'
-                      }`}
-                    >
-                      <span>{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {/* Row 2: AI分析 — offset to align with AI检索 */}
-              <div className="flex items-center gap-1 px-2 pt-0.5 pb-2">
-                <div className="w-8 shrink-0" />
-                <span className="text-slate-200 select-none">|</span>
-                <span className="text-xs font-bold text-red-800 tracking-wider shrink-0 px-1">AI分析</span>
-                {analysisCategories.map((cat) => {
-                  const isSelected = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory(cat.id);
-                        setSearchInput('');
-                      }}
-                      className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer shrink-0 ${
-                        isSelected
-                          ? 'bg-[#0052D9] text-white shadow-xs'
-                          : 'text-slate-500 hover:bg-slate-50 hover:text-[#0052D9]'
-                      }`}
-                    >
-                      <span>{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {/* Row 3: AI助政 */}
-              <div className="flex items-center gap-1 px-2 pt-0.5 pb-2">
-                <div className="w-8 shrink-0" />
-                <span className="text-slate-200 select-none">|</span>
-                <span className="text-xs font-bold text-purple-700 tracking-wider shrink-0 px-1">AI助政</span>
-                {govCategories.map((cat) => {
-                  const isSelected = activeCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveCategory(cat.id);
-                        setSearchInput('');
-                      }}
-                      className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer shrink-0 ${
-                        isSelected
-                          ? 'bg-purple-700 text-white shadow-xs'
-                          : 'text-slate-500 hover:bg-slate-50 hover:text-purple-700'
                       }`}
                     >
                       <span>{cat.label}</span>

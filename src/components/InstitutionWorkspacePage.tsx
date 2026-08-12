@@ -46,14 +46,14 @@ export function InstitutionWorkspacePage() {
   };
 
   const searchRecords = [
-    { keyword: '项目分析-碳化硅衬底产业化项目', type: '项目分析', time: '2026-06-14 09:30', results: 5 },
-    { keyword: '企业深度分析-浙江德汇电子陶瓷有限公司', type: '企业深度分析', time: '2026-06-13 14:15', results: 8 },
-    { keyword: '投资分析-碧泰生物Pre-A轮融资', type: '投资分析', time: '2026-06-12 10:00', results: 3 },
-    { keyword: '项目分析-智能网联汽车测试场建设项目', type: '项目分析', time: '2026-06-11 16:45', results: 6 },
-    { keyword: '企业深度分析-杭州宇树科技有限公司', type: '企业深度分析', time: '2026-06-10 11:20', results: 7 },
-    { keyword: '投资分析-宁波新叶生物科技A轮', type: '投资分析', time: '2026-06-09 08:30', results: 4 },
-    { keyword: '项目分析-氮化铝陶瓷基板产业化', type: '项目分析', time: '2026-06-08 15:00', results: 5 },
-    { keyword: '企业深度分析-杭州启明医疗器械股份有限公司', type: '企业深度分析', time: '2026-06-07 09:00', results: 12 },
+    { keyword: '三层复合小口径血管支架及其制备技术', type: '找技术', time: '2026-06-14 09:30', results: 5 },
+    { keyword: '心血管介入器械专利布局', type: '找技术', time: '2026-06-13 14:15', results: 8 },
+    { keyword: '杭州启明医疗器械股份有限公司', type: '找企业', time: '2026-06-12 10:00', results: 3 },
+    { keyword: '机器人控制算法首席科学家', type: '找人才', time: '2026-06-11 16:45', results: 6 },
+    { keyword: '杭州宇树科技有限公司', type: '找企业', time: '2026-06-10 11:20', results: 7 },
+    { keyword: '心血管介入器械专利布局', type: '找技术', time: '2026-06-09 08:30', results: 4 },
+    { keyword: '氮化铝陶瓷基板产业化技术', type: '找技术', time: '2026-06-08 15:00', results: 5 },
+    { keyword: '杭州启明医疗器械股份有限公司', type: '找企业', time: '2026-06-07 09:00', results: 12 },
   ];
 
   const DEMAND_NODES = ['需求提交', '受理', '分配', '处理', '沟通确认', '完成'];
@@ -271,8 +271,8 @@ export function InstitutionWorkspacePage() {
                 </h3>
                 <div className="space-y-3">
                   {[
-                    { id: 'HJ201606110378', name: '企业深度分析-浙江德汇电子陶瓷有限公司', time: '2026-06-17', type: '企业深度分析', typeColor: 'bg-blue-50 text-blue-700' },
-                    { id: 'HJ201606110379', name: '投资分析-碧泰生物 Pre-A 轮', time: '2026-06-17', type: '投资分析', typeColor: 'bg-amber-50 text-amber-700' },
+                    { id: 'HJ201606110378', name: '三层复合小口径血管支架技术匹配', time: '2026-06-17', type: '找技术', typeColor: 'bg-emerald-50 text-emerald-700' },
+                    { id: 'HJ201606110379', name: '心血管介入器械专利布局咨询', time: '2026-06-17', type: '找技术', typeColor: 'bg-emerald-50 text-emerald-700' },
                   ].map(item => (
                     <div key={item.id} className="bg-white border border-slate-200 px-5 py-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
@@ -773,9 +773,9 @@ export function InstitutionWorkspacePage() {
                       <td className="py-3 px-4 font-semibold text-slate-800">{rec.keyword}</td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded-sm text-[10px] font-bold ${
-                          rec.type === '项目分析' ? 'bg-emerald-50 text-emerald-700' :
-                          rec.type === '企业深度分析' ? 'bg-blue-50 text-blue-700' :
-                          'bg-amber-50 text-amber-700'
+                          rec.type === '找技术' ? 'bg-emerald-50 text-emerald-700' :
+                          rec.type === '找人才' ? 'bg-violet-50 text-violet-700' :
+                          'bg-blue-50 text-blue-700'
                         }`}>{rec.type}</span>
                       </td>
                       <td className="py-3 px-4 text-slate-400 font-mono">{rec.time}</td>

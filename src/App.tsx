@@ -8,20 +8,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { HomeSearch } from './components/HomeSearch';
+import { LocalDashboard } from './components/LocalDashboard';
 import { EnterprisePage } from './components/EnterprisePage';
+import { EnterpriseMatchPage } from './components/EnterpriseMatchPage';
+import { DemandMatchPage } from './components/DemandMatchPage';
+import { ThinkTankPage } from './components/ThinkTankPage';
 import { TechnologyPage } from './components/TechnologyPage';
 import { TalentPage } from './components/TalentPage';
-import { PolicyPage } from './components/PolicyPage';
-import { FinancePage } from './components/FinancePage';
 import { InstitutionPage } from './components/InstitutionPage';
 import { AdminPage } from './components/AdminPage';
 import { WorkspacePage } from './components/WorkspacePage';
-import { EnterpriseAnalysisPage } from './components/EnterpriseAnalysisPage';
-import { InvestmentPromotionPage } from './components/InvestmentPromotionPage';
-import { CapitalInvestmentPage } from './components/CapitalInvestmentPage';
-import { IndustryChainPage } from './components/IndustryChainPage';
-import { SpecialListPage } from './components/SpecialListPage';
-import { ListDetailPage } from './components/ListDetailPage';
 import { OpsWorkspacePage } from './components/OpsWorkspacePage';
 import { InstitutionWorkspacePage } from './components/InstitutionWorkspacePage';
 import { AuthModals, EnterpriseCertification } from './components/AuthModals';
@@ -33,6 +29,8 @@ export default function App() {
   const [historyList, setHistoryList] = useState<string[]>(INITIAL_HISTORY);
   const [activeCategory, setActiveCategory] = useState<PlatformCategory>('enterprise');
   const [searchKeyword, setSearchKeyword] = useState('高分子瓣叶材料在经导管介入环境下的多模态力学耦合失效机制建模与寿命预测');
+  const [enterpriseMatchKeyword, setEnterpriseMatchKeyword] = useState('海康威视');
+  const [demandKeyword, setDemandKeyword] = useState('高收率四氯苯酐水洗工艺研发');
   const [workspaceTab, setWorkspaceTab] = useState<'profile' | 'requirement' | 'history'>('profile');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   
@@ -50,13 +48,7 @@ export default function App() {
     if (category === 'enterprise') setCurrentPage('enterprise');
     else if (category === 'technology') setCurrentPage('technology');
     else if (category === 'talent') setCurrentPage('talent');
-    else if (category === 'policy') setCurrentPage('policy');
-    else if (category === 'finance') setCurrentPage('finance');
     else if (category === 'institution') setCurrentPage('institution');
-    else if (category === 'enterprise_analysis') setCurrentPage('enterprise_analysis');
-    else if (category === 'investment_analysis') setCurrentPage('enterprise_analysis');
-    else if (category === 'project_analysis') setCurrentPage('enterprise_analysis');
-    else if (category === 'bank_risk_analysis') setCurrentPage('enterprise_analysis');
   };
 
   // Main search action handler from Home search box or recommendation chips
@@ -72,27 +64,19 @@ export default function App() {
 
     // Direct routing maps
     if (category === 'enterprise') {
-      setCurrentPage('enterprise');
+      // 企业洞察：先进模糊匹配页，供用户精准选择企业
+      setEnterpriseMatchKeyword(keyword);
+      setCurrentPage('enterprise_match');
     } else if (category === 'technology') {
       setCurrentPage('technology');
     } else if (category === 'talent') {
       setCurrentPage('talent');
-    } else if (category === 'policy') {
-      setCurrentPage('policy');
-    } else if (category === 'finance') {
-      setCurrentPage('finance');
     } else if (category === 'institution') {
       setCurrentPage('institution');
-    } else if (category === 'enterprise_analysis' || category === 'investment_analysis' || category === 'project_analysis' || category === 'bank_risk_analysis') {
-      setCurrentPage('enterprise_analysis');
-    } else if (category === 'capital_investment_cat') {
-      setCurrentPage('capital_investment');
-    } else if (category === 'industry_chain_map') {
-      setCurrentPage('industry_chain');
-    } else if (category === 'special_list') {
-      setCurrentPage('special_list_page');
-    } else if (category === 'investment_promotion' || category === 'investment_list') {
-      setCurrentPage('investment_promotion');
+    } else if (category === 'demand') {
+      // 需求分析：落地到独立的需求匹配页
+      setDemandKeyword(keyword);
+      setCurrentPage('demand_match');
     }
   };
 
@@ -118,6 +102,8 @@ export default function App() {
   const renderPageContent = () => {
     switch (currentPage) {
       case 'home':
+        return <LocalDashboard />;
+      case 'search':
         return (
           <HomeSearch
             onSearch={handleSearch}
@@ -131,14 +117,32 @@ export default function App() {
         );
       case 'enterprise':
         return <EnterprisePage onNavigateToCategory={handleSearchZhejiangVenus} />;
+      case 'enterprise_match':
+        return (
+          <EnterpriseMatchPage
+            keyword={enterpriseMatchKeyword}
+            onBack={() => setCurrentPage('search')}
+            onSelectEnterprise={() => setCurrentPage('enterprise')}
+          />
+        );
+      case 'demand_match':
+        return (
+          <DemandMatchPage
+            keyword={demandKeyword}
+            onBack={() => setCurrentPage('search')}
+          />
+        );
+      case 'think_tank':
+        return (
+          <ThinkTankPage
+            onBack={() => setCurrentPage('home')}
+            onSelectEnterprise={() => setCurrentPage('enterprise')}
+          />
+        );
       case 'technology':
         return <TechnologyPage searchKeyword={searchKeyword} />;
       case 'talent':
         return <TalentPage searchKeyword={searchKeyword} />;
-      case 'policy':
-        return <PolicyPage />;
-      case 'finance':
-        return <FinancePage />;
       case 'institution':
         return <InstitutionPage />;
       case 'certification':
@@ -164,18 +168,6 @@ export default function App() {
             initialTab={workspaceTab}
           />
         );
-      case 'enterprise_analysis':
-        return <EnterpriseAnalysisPage />;
-      case 'investment_promotion':
-        return <InvestmentPromotionPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
-      case 'capital_investment':
-        return <CapitalInvestmentPage />;
-      case 'industry_chain':
-        return <IndustryChainPage />;
-      case 'special_list_page':
-        return <SpecialListPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
-      case 'list_detail':
-        return <ListDetailPage onNavigate={(page: string) => setCurrentPage(page as PageID)} />;
       case 'ops_workspace':
         return <OpsWorkspacePage />;
       case 'institution_workspace':
@@ -191,41 +183,65 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans">
-      
-      {/* 1. Left site navigation menu (Default collapsed) */}
-      <Sidebar
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-      />
 
-      {/* 2. Primary layout body wrapper */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        
-        {/* Top Header Row Panel */}
-        <Header 
-          loggedInCompany={loggedInCompany}
-          onLogout={handleLogout}
-          onOpenLogin={() => setAuthModalOpen(true)}
-          setCurrentPage={setCurrentPage}
-          onSearchZhejiangVenus={handleSearchZhejiangVenus}
-        />
-
-        {/* Content Viewer viewport */}
-        <main className="flex-1 overflow-y-auto bg-slate-50">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentPage}
-              initial={{ opacity: 0, y: 7 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -7 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="w-full h-full"
-            >
-              {renderPageContent()}
-            </motion.div>
-          </AnimatePresence>
+      {/* Home — full-screen dashboard, no sidebar/header */}
+      {currentPage === 'home' ? (
+        <main className="flex-1 h-full overflow-y-auto bg-slate-50">
+          <LocalDashboard
+            onStartSearch={() => setCurrentPage('search')}
+            onSearchCategory={handleSearch}
+            onOpenThinkTank={() => setCurrentPage('think_tank')}
+            onPublish={(type) => {
+              if (type === 'demand') {
+                // 发布需求 → 用户工作台-需求填报
+                setWorkspaceTab('requirement');
+                setCurrentPage('workspace');
+              } else if (type === 'achievement') {
+                // 发布成果 → 用户工作台（暂落到需求填报附近，后续可细化）
+                setWorkspaceTab('requirement');
+                setCurrentPage('workspace');
+              }
+            }}
+          />
         </main>
-      </div>
+      ) : (
+        <>
+          {/* 1. Left site navigation menu (Default collapsed) */}
+          <Sidebar
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+          />
+
+          {/* 2. Primary layout body wrapper */}
+          <div className="flex-1 flex flex-col h-full overflow-hidden">
+
+            {/* Top Header Row Panel */}
+            <Header
+              loggedInCompany={loggedInCompany}
+              onLogout={handleLogout}
+              onOpenLogin={() => setAuthModalOpen(true)}
+              setCurrentPage={setCurrentPage}
+              onSearchZhejiangVenus={handleSearchZhejiangVenus}
+            />
+
+            {/* Content Viewer viewport */}
+            <main className="flex-1 overflow-y-auto bg-slate-50">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentPage}
+                  initial={{ opacity: 0, y: 7 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -7 }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
+                  className="w-full h-full"
+                >
+                  {renderPageContent()}
+                </motion.div>
+              </AnimatePresence>
+            </main>
+          </div>
+        </>
+      )}
 
       {/* 3. Authentication dialog container */}
       <AuthModals

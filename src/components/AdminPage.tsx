@@ -94,8 +94,6 @@ export function AdminPage({ historyList, onClearHistory }: AdminPageProps) {
                       { label: '找企业', val: '42%', width: 'w-[42%]', color: 'bg-[#0052D9]', count: '120,461' },
                       { label: '找技术', val: '23%', width: 'w-[23%]', color: 'bg-indigo-600', count: '65,966' },
                       { label: '找人才', val: '15%', width: 'w-[15%]', color: 'bg-cyan-600', count: '43,021' },
-                      { label: '项目分析', val: '12%', width: 'w-[12%]', color: 'bg-emerald-600', count: '34,417' },
-                      { label: '企业深度分析', val: '5%', width: 'w-[5%]', color: 'bg-amber-650', count: '14,340' },
                       { label: '找机构', val: '3%', width: 'w-[3%]', color: 'bg-rose-600', count: '8,607' },
                     ].map((bar, i) => (
                       <div key={i} className="space-y-1 text-xs">
@@ -183,7 +181,6 @@ export function AdminPage({ historyList, onClearHistory }: AdminPageProps) {
                       ['user_0821', '找人才', '高分子瓣叶材料', '12', '2026-06-05 15:30:01'],
                       ['user_0821', '找技术', '原创新型抗钙化耐久性介入主动脉瓣膜研发', '1', '2026-06-05 15:30:45'],
                       ['user_5512', '上传文件', '杭州启明医疗器械股份有限公司', '1', '2026-06-05 13:15:33'],
-                      ['user_5512', '项目分析', 'xxxxxxx', '5', '2026-06-05 11:08:20'],
                     ].map((row, i) => (
                       <tr key={i} className="border-b border-slate-100 hover:bg-slate-50/50">
                         <td className="py-2 px-3 font-mono text-slate-700">{row[0]}</td>
@@ -205,7 +202,6 @@ export function AdminPage({ historyList, onClearHistory }: AdminPageProps) {
                       ['技术匹配', '高分子瓣叶材料抗钙化', '匹配3项相关技术成果', '1.2s', '成功'],
                       ['政策推荐', '浙江省尖兵领雁项目', '匹配2项政策', '0.8s', '成功'],
                       ['人才推荐', '高分子材料博士 植介入器械', '匹配3位专家', '1.5s', '成功'],
-                      ['企业深度分析', '浙江德汇电子陶瓷有限公司', '生成5模块深度报告', '8.4s', '成功'],
                       ['技术匹配', '氮化铝陶瓷覆铜板工艺', '匹配4项成果', '0.9s', '成功'],
                     ].map((row, i) => (
                       <tr key={i} className="border-b border-slate-100 hover:bg-slate-50/50">
