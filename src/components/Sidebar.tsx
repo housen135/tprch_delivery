@@ -23,7 +23,7 @@ export function Sidebar({ currentPage, setCurrentPage }: SidebarProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const navItems = [
-    { id: 'home' as PageID, label: '首页', icon: Home, desc: '嘉兴两新融合赋能平台' },
+    { id: 'home' as PageID, label: '首页', icon: Home, desc: '嘉兴经济技术开发区两新融合赋能平台' },
     { id: 'workspace' as PageID, label: '用户工作台', icon: UserCog, desc: '企业资料与需求管理' },
   ];
 

@@ -154,7 +154,7 @@ export function HomeSearch({
   };
 
   return (
-    <div className="flex flex-1 h-full bg-slate-50/50">
+    <div className="flex bg-slate-50/50">
 
       {/* Main Home / Search Section */}
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative">

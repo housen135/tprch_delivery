@@ -7,6 +7,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
+import { Footer } from './components/Footer';
 import { HomeSearch } from './components/HomeSearch';
 import { LocalDashboard } from './components/LocalDashboard';
 import { EnterprisePage } from './components/EnterprisePage';
@@ -235,11 +236,14 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -7 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="w-full h-full"
+              className="w-full"
             >
               {renderPageContent()}
             </motion.div>
           </AnimatePresence>
+
+          {/* 页面底部信息 */}
+          <Footer />
         </main>
       </div>
 

@@ -403,7 +403,7 @@ export function LocalDashboard({ onStartSearch, onPublish, onSearchCategory }: L
 
   return (
     <div
-      className="flex flex-1 h-full flex-col overflow-hidden relative"
+      className="relative"
       style={{
         backgroundImage: "url('/dist/01.jpg')",
         backgroundSize: 'cover',
@@ -426,8 +426,8 @@ export function LocalDashboard({ onStartSearch, onPublish, onSearchCategory }: L
       <div className="absolute bottom-[-10%] right-[10%] w-[28rem] h-[28rem] rounded-full bg-emerald-400/10 blur-[130px] pointer-events-none" />
 
       {/* Content column */}
-      <div className="relative flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-8 pt-16 pb-10 flex flex-col min-h-full">
+      <div className="relative">
+        <div className="mx-auto max-w-6xl px-8 pt-16 pb-10">
 
           {/* ——— Hero: title + slogan + search + actions ——— */}
           <section className="pt-4 pb-12 text-center flex flex-col items-center">
