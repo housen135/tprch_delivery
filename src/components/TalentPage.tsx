@@ -20,9 +20,11 @@ import { TALENTS_DATABASE, TalentItem } from '../types';
 
 interface TalentPageProps {
   searchKeyword: string;
+  /** 返回企业洞察页 */
+  onBack: () => void;
 }
 
-export function TalentPage({ searchKeyword }: TalentPageProps) {
+export function TalentPage({ searchKeyword, onBack }: TalentPageProps) {
   const [analysisContent, setAnalysisContent] = useState(
     '技术分析：当前经导管人工瓣膜领域广泛采用高分子聚合物（如聚对苯二甲酸乙二醇酯、聚四氟乙烯衍生物及交联聚氨酯）作为瓣叶基材，其核心挑战在于材料需在极小空间约束下承受周期性血流剪切（峰值达10–15 kPa）、瞬时脉动压力（收缩期80–120 mmHg）、反复大变形折叠（应变>300%）及长期水解/氧化微环境的协同作用。现有材料设计仍依赖经验性交联度调控与宏观力学测试（如单轴拉伸、疲劳循环），缺乏对瓣叶在鞘管内压缩—输送中扭转—释放后展形—植入后搏动全过程的多物理场耦合响应建模能力。尤其在颈动脉等迂曲入路场景下，瓣叶经历非均匀褶皱应力分布，局部应力集中区域易诱发微裂纹萌生，而该过程无法被传统ISO 5840加速老化试验所表征。行业普遍采用的戊二醛或紫外交联工艺虽提升初始强度，却加剧材料脆化倾向，导致服役中期出现不可逆的弹性模量漂移与滞后回弹衰减，直接关联临床中观察到的早期瓣周漏与结构性退化现象。攻关难点：根本障碍在于建立跨尺度力学—化学耦合本构模型——需同步解析分子链段级交联网络拓扑演化（受水分子渗透速率、自由基生成密度、pH梯度影响）、微米级纤维缠结区应力传递中断机制，以及毫米级瓣叶褶皱界面处的接触-摩擦-磨损动态反馈。该建模必须嵌入真实血流动力学边界条件（含瞬态涡流、分离流与低壁面剪应力区），而现有计算流体力学（CFD）与有限元结构分析（FEA）耦合框架受限于计算资源，无法实现亚细胞尺度化学降解动力学与宏观瓣叶运动学的双向闭环迭代；更关键的是，尚无实验手段可原位定量表征活体环境下瓣叶材料内部水分子扩散通量与自由基浓度时空分布，致使模型参数严重依赖离体静态浸泡数据，造成寿命预测误差超过±40%。'
   );
@@ -36,7 +38,16 @@ export function TalentPage({ searchKeyword }: TalentPageProps) {
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 space-y-8 bg-slate-50/30">
-      
+
+      {/* 顶部：返回 */}
+      <button
+        onClick={onBack}
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0052D9] hover:border-[#D6E4FF] shadow-xs cursor-pointer transition-all"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        返回
+      </button>
+
       {/* Page Title */}
       <div className="text-center">
         <h1 className="text-3xl font-black text-[#0052D9] tracking-tight">

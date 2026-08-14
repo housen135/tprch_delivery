@@ -41,6 +41,20 @@ interface EnterprisePageProps {
   onNavigateToCategory: (category: PlatformCategory) => void;
 }
 
+const TECH_PROFILE_TAGS = [
+  '功能化生物基质材料',
+  '可植入材料',
+  '高分子瓣叶材料',
+  '促内皮化生物材料',
+  '胶原蛋白纳米纤维填充',
+  '复合交联生物瓣膜材料',
+  '抗折痕的脱水交联生物材料',
+  '生物组织预制品',
+  '覆膜',
+  '心包干膜',
+  '紫外交联',
+];
+
 export function EnterprisePage({ onNavigateToCategory }: EnterprisePageProps) {
   const e = DEFAULT_ENTERPRISE;
 
@@ -116,6 +130,21 @@ export function EnterprisePage({ onNavigateToCategory }: EnterprisePageProps) {
           <p className="text-xs text-slate-600 leading-relaxed font-medium">
             {e.description}
           </p>
+        </div>
+
+        {/* 技术画像 */}
+        <div className="p-6 border-t border-slate-100">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">技术画像</h4>
+          <div className="flex flex-wrap gap-2">
+            {TECH_PROFILE_TAGS.map((tag) => (
+              <span
+                key={tag}
+                className="text-[10px] font-semibold px-2.5 py-1 rounded-sm text-[#0052D9] bg-[#F0F5FF] border border-[#D6E4FF]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 

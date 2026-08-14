@@ -14,12 +14,12 @@ import { EnterpriseMatchPage } from './components/EnterpriseMatchPage';
 import { DemandMatchPage } from './components/DemandMatchPage';
 import { ThinkTankPage } from './components/ThinkTankPage';
 import { TechnologyPage } from './components/TechnologyPage';
+import { TechAchievementPage } from './components/TechAchievementPage';
+import { DualDemandPage } from './components/DualDemandPage';
 import { TalentPage } from './components/TalentPage';
+import { TalentExpertPage } from './components/TalentExpertPage';
 import { InstitutionPage } from './components/InstitutionPage';
-import { AdminPage } from './components/AdminPage';
 import { WorkspacePage } from './components/WorkspacePage';
-import { OpsWorkspacePage } from './components/OpsWorkspacePage';
-import { InstitutionWorkspacePage } from './components/InstitutionWorkspacePage';
 import { AuthModals, EnterpriseCertification } from './components/AuthModals';
 import { PageID, PlatformCategory, INITIAL_HISTORY } from './types';
 
@@ -68,9 +68,11 @@ export default function App() {
       setEnterpriseMatchKeyword(keyword);
       setCurrentPage('enterprise_match');
     } else if (category === 'technology') {
-      setCurrentPage('technology');
+      // 技术探索（首页搜索）→ 独立技术成果页
+      setCurrentPage('tech_achievement');
     } else if (category === 'talent') {
-      setCurrentPage('talent');
+      // 人才智库（首页搜索）→ 独立专家人才页
+      setCurrentPage('talent_expert');
     } else if (category === 'institution') {
       setCurrentPage('institution');
     } else if (category === 'demand') {
@@ -102,7 +104,16 @@ export default function App() {
   const renderPageContent = () => {
     switch (currentPage) {
       case 'home':
-        return <LocalDashboard />;
+        return (
+          <LocalDashboard
+            onStartSearch={() => setCurrentPage('search')}
+            onSearchCategory={handleSearch}
+            onPublish={() => {
+              setWorkspaceTab('requirement');
+              setCurrentPage('workspace');
+            }}
+          />
+        );
       case 'search':
         return (
           <HomeSearch
@@ -139,25 +150,40 @@ export default function App() {
             onSelectEnterprise={() => setCurrentPage('enterprise')}
           />
         );
+      case 'dual_demand':
+        return (
+          <DualDemandPage
+            onBack={() => setCurrentPage('home')}
+            onPublish={(type) => {
+              setWorkspaceTab('requirement');
+              setCurrentPage('workspace');
+            }}
+          />
+        );
+      case 'tech_achievement':
+        return (
+          <TechAchievementPage
+            keyword={searchKeyword}
+            onBack={() => setCurrentPage('search')}
+          />
+        );
       case 'technology':
-        return <TechnologyPage searchKeyword={searchKeyword} />;
+        return <TechnologyPage searchKeyword={searchKeyword} onBack={() => setCurrentPage('enterprise')} />;
+      case 'talent_expert':
+        return (
+          <TalentExpertPage
+            onBack={() => setCurrentPage('search')}
+          />
+        );
       case 'talent':
-        return <TalentPage searchKeyword={searchKeyword} />;
+        return <TalentPage searchKeyword={searchKeyword} onBack={() => setCurrentPage('enterprise')} />;
       case 'institution':
-        return <InstitutionPage />;
+        return <InstitutionPage onBack={() => setCurrentPage('enterprise')} />;
       case 'certification':
         return (
           <EnterpriseCertification
             companyName={loggedInCompany || '自定义注册企业'}
             onClose={() => setCurrentPage('home')}
-          />
-        );
-      case 'admin':
-        return (
-          <AdminPage
-            currentPage={currentPage}
-            historyList={historyList}
-            onClearHistory={handleClearHistory}
           />
         );
       case 'workspace':
@@ -168,10 +194,6 @@ export default function App() {
             initialTab={workspaceTab}
           />
         );
-      case 'ops_workspace':
-        return <OpsWorkspacePage />;
-      case 'institution_workspace':
-        return <InstitutionWorkspacePage />;
       default:
         return (
           <div className="flex-1 flex items-center justify-center text-xs font-semibold text-slate-400">
@@ -184,64 +206,42 @@ export default function App() {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 font-sans">
 
-      {/* Home — full-screen dashboard, no sidebar/header */}
-      {currentPage === 'home' ? (
-        <main className="flex-1 h-full overflow-y-auto bg-slate-50">
-          <LocalDashboard
-            onStartSearch={() => setCurrentPage('search')}
-            onSearchCategory={handleSearch}
-            onOpenThinkTank={() => setCurrentPage('think_tank')}
-            onPublish={(type) => {
-              if (type === 'demand') {
-                // 发布需求 → 用户工作台-需求填报
-                setWorkspaceTab('requirement');
-                setCurrentPage('workspace');
-              } else if (type === 'achievement') {
-                // 发布成果 → 用户工作台（暂落到需求填报附近，后续可细化）
-                setWorkspaceTab('requirement');
-                setCurrentPage('workspace');
-              }
-            }}
-          />
-        </main>
-      ) : (
-        <>
-          {/* 1. Left site navigation menu (Default collapsed) */}
-          <Sidebar
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-          />
-
-          {/* 2. Primary layout body wrapper */}
-          <div className="flex-1 flex flex-col h-full overflow-hidden">
-
-            {/* Top Header Row Panel */}
-            <Header
-              loggedInCompany={loggedInCompany}
-              onLogout={handleLogout}
-              onOpenLogin={() => setAuthModalOpen(true)}
-              setCurrentPage={setCurrentPage}
-              onSearchZhejiangVenus={handleSearchZhejiangVenus}
-            />
-
-            {/* Content Viewer viewport */}
-            <main className="flex-1 overflow-y-auto bg-slate-50">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentPage}
-                  initial={{ opacity: 0, y: 7 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -7 }}
-                  transition={{ duration: 0.25, ease: 'easeOut' }}
-                  className="w-full h-full"
-                >
-                  {renderPageContent()}
-                </motion.div>
-              </AnimatePresence>
-            </main>
-          </div>
-        </>
+      {/* 1. Left site navigation menu (非首页显示) */}
+      {currentPage !== 'home' && (
+        <Sidebar
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+        />
       )}
+
+      {/* 2. Primary layout body wrapper */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+
+        {/* Top Header Row Panel（全页面统一顶栏） */}
+        <Header
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          loggedInCompany={loggedInCompany}
+          onLogout={handleLogout}
+          onOpenLogin={() => setAuthModalOpen(true)}
+        />
+
+        {/* Content Viewer viewport */}
+        <main className="flex-1 overflow-y-auto bg-slate-50">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentPage}
+              initial={{ opacity: 0, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -7 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="w-full h-full"
+            >
+              {renderPageContent()}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
 
       {/* 3. Authentication dialog container */}
       <AuthModals

@@ -30,6 +30,9 @@ interface HomeSearchProps {
   onNavigateToWorkspace?: () => void;
 }
 
+// 控制「为您推荐」区块显隐：本版本先隐藏（后续恢复改为 true）
+const SHOW_RECOMMENDATIONS: boolean = false;
+
 export function HomeSearch({ 
   onSearch, 
   activeCategory, 
@@ -331,7 +334,8 @@ export function HomeSearch({
           </div>
         </form>
 
-        {/* Dynamic "为您推荐" Recommended List Section */}
+        {/* 为您推荐 —— 本版本暂不显示（后续恢复：将顶部 SHOW_RECOMMENDATIONS 改为 true） */}
+        {SHOW_RECOMMENDATIONS && (
         <div className="w-full max-w-4xl mt-6">
           <div className="flex items-center gap-2 mb-3">
             <span className="text-xs font-bold text-slate-800 tracking-wider">为您推荐</span>
@@ -403,6 +407,7 @@ export function HomeSearch({
           )}
 
           </div>
+        )}
 
       </div>
     </div>

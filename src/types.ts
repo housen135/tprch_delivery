@@ -7,7 +7,7 @@
 export type PlatformCategory = 'enterprise' | 'technology' | 'talent' | 'institution' | 'demand';
 
 // Router Navigation Pages
-export type PageID = 'home' | 'search' | 'enterprise' | 'enterprise_match' | 'demand_match' | 'technology' | 'talent' | 'institution' | 'think_tank' | 'certification' | 'admin' | 'workspace' | 'ops_workspace' | 'institution_workspace';
+export type PageID = 'home' | 'search' | 'enterprise' | 'enterprise_match' | 'demand_match' | 'tech_achievement' | 'talent_expert' | 'technology' | 'talent' | 'institution' | 'think_tank' | 'dual_demand' | 'certification' | 'workspace';
 
 // Search History Type
 export interface SearchHistoryItem {

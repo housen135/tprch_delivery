@@ -22,9 +22,11 @@ import {
 
 interface TechnologyPageProps {
   searchKeyword: string;
+  /** 返回企业洞察页 */
+  onBack: () => void;
 }
 
-export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
+export function TechnologyPage({ searchKeyword, onBack }: TechnologyPageProps) {
   const e = DEFAULT_ENTERPRISE;
 
   // States of matching flow
@@ -45,8 +47,6 @@ export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
     '主动脉输送及支架解决方案',
     '经导管主动脉瓣膜系统创新技术与新产品开发',
     '智能影像导航与精准定位系统集成',
-    '主动脉瓣膜生物材料优化与耐久性提升',
-    '介入手术机器人与远程操作技术研发',
   ];
 
   const topicContentMap: Record<string, string> = {
@@ -97,7 +97,16 @@ export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 space-y-8 bg-slate-50/30">
-      
+
+      {/* 顶部：返回 */}
+      <button
+        onClick={onBack}
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0052D9] hover:border-[#D6E4FF] shadow-xs cursor-pointer transition-all"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        返回
+      </button>
+
       {/* Enterprise top plate (Identical to Enterprise basic info layout) */}
       <div className="bg-white border border-[#E5E7EB] rounded-2xl shadow-xs overflow-hidden">
         <div className="p-6 bg-slate-50/50 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -156,24 +165,28 @@ export function TechnologyPage({ searchKeyword }: TechnologyPageProps) {
         </div>
 
         {/* 技术方向选择 */}
-        <div className="flex flex-wrap gap-2">
-          {techTopics.map((topic, idx) => (
-            <button
-              key={idx}
-              onClick={() => {
-                setActiveTopic(topic);
-                const content = topicContentMap[topic] ?? `技术分析：${topic}…`;
-                startStreamingContent(content);
-              }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition-all cursor-pointer ${
-                activeTopic === topic
-                  ? 'bg-[#0052D9] text-white border-[#0052D9]'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-[#0052D9] hover:text-[#0052D9]'
-              }`}
-            >
-              {topic}
-            </button>
-          ))}
+        <div className="flex flex-col">
+          {techTopics.map((topic, idx) => {
+            const isActive = activeTopic === topic;
+            return (
+              <button
+                key={idx}
+                onClick={() => {
+                  setActiveTopic(topic);
+                  const content = topicContentMap[topic] ?? `技术分析：${topic}…`;
+                  startStreamingContent(content);
+                }}
+                className={`flex items-center gap-3 py-3 text-left cursor-pointer transition-colors border-b border-slate-100 last:border-b-0 ${
+                  isActive ? 'text-[#0052D9]' : 'text-slate-600 hover:text-[#0052D9]'
+                }`}
+              >
+                <span className={`text-xs font-bold w-6 shrink-0 tabular-nums ${isActive ? 'text-[#0052D9]' : 'text-slate-300'}`}>
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="flex-1 text-sm font-bold">{topic}</span>
+              </button>
+            );
+          })}
         </div>
 
         <textarea

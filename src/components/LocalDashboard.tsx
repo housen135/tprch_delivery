@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Search, FileText, Rocket, ArrowRight, Flame, Building2, ChevronDown, MapPin } from 'lucide-react';
+import { Search, FileText, Rocket, ArrowRight, Building2, ChevronDown, MapPin } from 'lucide-react';
 import { BaiduRegionMap } from './BaiduRegionMap';
 import type { PlatformCategory } from '../types';
 
@@ -14,8 +14,6 @@ interface LocalDashboardProps {
   onPublish?: (type: 'demand' | 'achievement') => void;
   /** 按分类 + 关键词跳转（企业洞察→企业、技术探索→技术、人才智库→人才、机构导航→机构、需求分析→需求） */
   onSearchCategory?: (keyword: string, category: PlatformCategory) => void;
-  /** 点击顶栏「两新智库」跳转 */
-  onOpenThinkTank?: () => void;
 }
 
 /* 搜索建议 —— 输入任意词后出现在搜索框下方的备选项 */
@@ -377,25 +375,12 @@ function NewsRow({ title, date }: { title: string; date: string }) {
   );
 }
 
-export function LocalDashboard({ onStartSearch, onPublish, onSearchCategory, onOpenThinkTank }: LocalDashboardProps) {
+export function LocalDashboard({ onStartSearch, onPublish, onSearchCategory }: LocalDashboardProps) {
   const [keyword, setKeyword] = useState('');
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState('首页');
   const [selectedRegion, setSelectedRegion] = useState(MAP_POINTS[0].name);
   const [activeIndustry, setActiveIndustry] = useState(INDUSTRIES[0]);
   const [selectedIndustryNode, setSelectedIndustryNode] = useState<IndustryNode>(INDUSTRIES[0].tree);
-
-  const NAV_ITEMS = ['首页', '两新搜索', '两新智库', '双需对接'];
-
-  // 顶栏导航点击：两新搜索→HomeSearch，两新智库→智库页，其余仅切换高亮
-  const handleNavClick = (item: string) => {
-    setActiveNav(item);
-    if (item === '两新搜索' && onStartSearch) {
-      onStartSearch();
-    } else if (item === '两新智库' && onOpenThinkTank) {
-      onOpenThinkTank();
-    }
-  };
 
   const trimmedKeyword = keyword.trim();
 
@@ -436,55 +421,13 @@ export function LocalDashboard({ onStartSearch, onPublish, onSearchCategory, onO
       {/* Faded background overlay — lightens the image so content stays readable */}
       <div className="absolute inset-0 bg-white/80 pointer-events-none" />
 
-      {/* ——— Top navigation bar ——— */}
-      <header className="relative z-20 shrink-0 w-full bg-white/90 backdrop-blur border-b border-slate-100">
-        <div className="mx-auto max-w-6xl px-8 h-16 flex items-center justify-between">
-          {/* Left brand */}
-          <div className="flex items-center gap-2.5 -ml-6">
-            <div className="w-8 h-8 rounded-lg bg-[#0052D9] flex items-center justify-center text-white shadow-xs shrink-0">
-              <Flame className="w-4 h-4" />
-            </div>
-            <span className="text-base font-black text-slate-900 tracking-tight whitespace-nowrap">
-              嘉兴两新融合赋能平台
-            </span>
-          </div>
-
-          {/* Center nav */}
-          <nav className="flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item}
-                onClick={() => handleNavClick(item)}
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  activeNav === item
-                    ? 'text-[#0052D9] bg-[#F0F5FF] font-semibold'
-                    : 'text-slate-600 hover:text-[#0052D9] hover:bg-slate-50'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </nav>
-
-          {/* Right actions */}
-          <div className="flex items-center gap-3">
-            <button className="text-sm font-medium text-slate-600 hover:text-[#0052D9] transition-colors cursor-pointer">
-              登录
-            </button>
-            <button className="text-sm font-semibold text-white bg-[#0052D9] hover:bg-[#0042A9] px-4 py-1.5 rounded-lg shadow-xs transition-all cursor-pointer">
-              联系合作
-            </button>
-          </div>
-        </div>
-      </header>
-
       {/* Ambient background glow */}
       <div className="absolute top-[-10%] left-[10%] w-[32rem] h-[32rem] rounded-full bg-blue-400/10 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[10%] w-[28rem] h-[28rem] rounded-full bg-emerald-400/10 blur-[130px] pointer-events-none" />
 
       {/* Content column */}
       <div className="relative flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-6xl px-8 pt-32 pb-10 flex flex-col min-h-full">
+        <div className="mx-auto max-w-6xl px-8 pt-16 pb-10 flex flex-col min-h-full">
 
           {/* ——— Hero: title + slogan + search + actions ——— */}
           <section className="pt-4 pb-12 text-center flex flex-col items-center">

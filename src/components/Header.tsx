@@ -4,26 +4,82 @@
  */
 
 import React, { useState } from 'react';
-import { LogIn, LogOut, ChevronDown, User, ShieldCheck, HeartPulse } from 'lucide-react';
+import { LogIn, LogOut, ChevronDown, User, Flame } from 'lucide-react';
 import { PageID } from '../types';
 
 interface HeaderProps {
+  currentPage: PageID;
+  setCurrentPage: (page: PageID) => void;
   loggedInCompany: string | null;
   onLogout: () => void;
   onOpenLogin: () => void;
-  setCurrentPage: (page: PageID) => void;
-  onSearchZhejiangVenus: (category: 'enterprise' | 'technology' | 'talent' | 'institution') => void;
 }
 
-export function Header({ loggedInCompany, onLogout, onOpenLogin, setCurrentPage, onSearchZhejiangVenus }: HeaderProps) {
+const NAV_ITEMS: { label: string; page: PageID }[] = [
+  { label: '首页', page: 'home' },
+  { label: '两新搜索', page: 'search' },
+  { label: '两新智库', page: 'think_tank' },
+  { label: '双需对接', page: 'dual_demand' },
+];
+
+// 根据当前页面推导顶栏高亮项；不属于导航范围的页面（用户工作台、企业认证等）不高亮
+function activeNavLabel(page: PageID): string | null {
+  switch (page) {
+    case 'home':
+      return '首页';
+    case 'think_tank':
+      return '两新智库';
+    case 'dual_demand':
+      return '双需对接';
+    case 'search':
+    case 'enterprise':
+    case 'enterprise_match':
+    case 'demand_match':
+    case 'tech_achievement':
+    case 'talent_expert':
+    case 'technology':
+    case 'talent':
+    case 'institution':
+      return '两新搜索';
+    default:
+      return null;
+  }
+}
+
+export function Header({ currentPage, setCurrentPage, loggedInCompany, onLogout, onOpenLogin }: HeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const activeLabel = activeNavLabel(currentPage);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white border-b border-slate-100 px-6 py-3 flex items-center justify-between shadow-xs">
-      <div className="flex items-center gap-3">
-        {/* Clean left side of the header */}
+    <header className="relative sticky top-0 z-40 w-full bg-white border-b border-slate-100 shadow-xs px-6 h-16 flex items-center justify-between shrink-0">
+      {/* 左侧品牌 */}
+      <div className="flex items-center gap-2.5">
+        <div className="w-8 h-8 rounded-lg bg-[#0052D9] flex items-center justify-center text-white shadow-xs shrink-0">
+          <Flame className="w-4 h-4" />
+        </div>
+        <span className="text-base font-black text-[#1A1A1A] tracking-tight whitespace-nowrap">
+          嘉兴两新融合赋能平台
+        </span>
       </div>
 
+      {/* 居中导航 */}
+      <nav className="flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.label}
+            onClick={() => setCurrentPage(item.page)}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+              activeLabel === item.label
+                ? 'text-[#0052D9] bg-[#F0F5FF] font-semibold'
+                : 'text-slate-600 hover:text-[#0052D9] hover:bg-slate-50'
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* 右侧登录 */}
       <div className="relative flex items-center gap-4">
         {loggedInCompany ? (
           <div className="relative">
@@ -41,9 +97,9 @@ export function Header({ loggedInCompany, onLogout, onOpenLogin, setCurrentPage,
             {/* Dropdown Menu */}
             {dropdownOpen && (
               <>
-                <div 
-                  className="fixed inset-0 z-40 bg-transparent" 
-                  onClick={() => setDropdownOpen(false)} 
+                <div
+                  className="fixed inset-0 z-40 bg-transparent"
+                  onClick={() => setDropdownOpen(false)}
                 />
                 <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-50 py-1.5 overflow-hidden">
                   <button
@@ -54,17 +110,7 @@ export function Header({ loggedInCompany, onLogout, onOpenLogin, setCurrentPage,
                     className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer flex items-center gap-2"
                   >
                     <User className="w-3.5 h-3.5 text-[#0052D9]" />
-                    <span>公司信息</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      setCurrentPage('certification');
-                    }}
-                    className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 cursor-pointer flex items-center gap-2"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0052D9]" />
-                    <span>企业认证</span>
+                    <span>用户工作台</span>
                   </button>
                   <div className="h-px bg-slate-100 my-1" />
                   <button

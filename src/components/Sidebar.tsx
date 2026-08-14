@@ -7,13 +7,10 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Home,
-  LayoutDashboard,
   ChevronLeft,
   ChevronRight,
   Flame,
   UserCog,
-  Briefcase,
-  Building2,
 } from 'lucide-react';
 import { PageID } from '../types';
 
@@ -28,9 +25,6 @@ export function Sidebar({ currentPage, setCurrentPage }: SidebarProps) {
   const navItems = [
     { id: 'home' as PageID, label: '首页', icon: Home, desc: '嘉兴两新融合赋能平台' },
     { id: 'workspace' as PageID, label: '用户工作台', icon: UserCog, desc: '企业资料与需求管理' },
-    { id: 'institution_workspace' as PageID, label: '机构工作台', icon: Building2, desc: '机构事项与资料管理' },
-    { id: 'ops_workspace' as PageID, label: '运营人员工作台', icon: Briefcase, desc: '需求运营与客户管理' },
-    { id: 'admin' as PageID, label: '后台管理', icon: LayoutDashboard, desc: '浙江火炬驾驶舱仪表盘' },
   ];
 
   return (

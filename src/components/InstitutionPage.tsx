@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Compass,
   MapPin,
   ShieldCheck,
@@ -27,7 +28,12 @@ type RecommendedInstitution = {
   }>;
 };
 
-export function InstitutionPage() {
+interface InstitutionPageProps {
+  /** 返回企业洞察页 */
+  onBack: () => void;
+}
+
+export function InstitutionPage({ onBack }: InstitutionPageProps) {
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [analysisContent, setAnalysisContent] = useState(
     '潜在需求：围绕经导管瓣膜材料、植入系统与临床验证场景，重点关注具有抗钙化、抗水解、抗菌与高生物相容性的研发方向；同时结合影像数据、动物实验和临床样本资源，探索适合产业化转化的合作机会。'
@@ -171,6 +177,15 @@ export function InstitutionPage() {
 
   return (
     <div className="w-full max-w-6xl mx-auto p-6 space-y-8 bg-slate-50/30 relative">
+      {/* 顶部：返回 */}
+      <button
+        onClick={onBack}
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-[#0052D9] hover:border-[#D6E4FF] shadow-xs cursor-pointer transition-all"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        返回
+      </button>
+
       {successToast && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#F0F5FF] border border-[#D6E4FF] px-6 py-3.5 rounded-xl shadow-md text-[#0052D9] text-xs font-bold leading-relaxed max-w-md text-center">
           {successToast}
