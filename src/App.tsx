@@ -242,8 +242,8 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
 
-          {/* 页面底部信息 */}
-          <Footer />
+          {/* 页面底部信息（仅首页显示） */}
+          {currentPage === 'home' && <Footer />}
         </main>
       </div>
 

@@ -157,7 +157,7 @@ export function HomeSearch({
     <div className="flex bg-slate-50/50">
 
       {/* Main Home / Search Section */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-12 relative min-h-[calc(100vh-4rem)]">
 
         {/* History sidebar — overlay inside main content */}
         <AnimatePresence>
