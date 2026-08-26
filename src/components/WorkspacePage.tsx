@@ -21,10 +21,13 @@ import {
   Plus,
   X,
   Trash2,
-  Sparkles,
-  MessageCircle,
-  Upload,
   Boxes,
+  User,
+  History,
+  Ban,
+  ChevronRight,
+  ClipboardCheck,
+  Check,
 } from 'lucide-react';
 
 interface ProductItem { name: string; description: string; }
@@ -32,13 +35,60 @@ interface HonorItem { name: string; year: string; }
 interface PatentItem { number: string; name: string; date: string; }
 interface CopyrightItem { number: string; name: string; date: string; }
 
+type PublishStatus = '发布中' | '审核中' | '已撤销';
+
+interface PublishRecord {
+  id: string;
+  type: 'demand' | 'supply';
+  title: string;
+  date: string;
+  status: PublishStatus;
+  details: { label: string; value: string }[];
+}
+
+const PUBLISH_STATUS: Record<PublishStatus, { color: string; icon: React.ElementType }> = {
+  '发布中': { color: 'bg-emerald-50 text-emerald-700', icon: CheckCircle },
+  '审核中': { color: 'bg-amber-50 text-amber-700', icon: Clock },
+  '已撤销': { color: 'bg-slate-100 text-slate-500', icon: Ban },
+};
+
+function formatDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+type ReviewStatus = '待审核' | '已通过' | '已驳回';
+type ReviewType = 'register' | 'demand' | 'supply';
+
+interface ReviewItem {
+  id: string;
+  type: ReviewType;
+  title: string;
+  time: string;
+  status: ReviewStatus;
+  details: { label: string; value: string }[];
+}
+
+const REVIEW_STATUS: Record<ReviewStatus, { color: string; icon: React.ElementType }> = {
+  '待审核': { color: 'bg-amber-50 text-amber-700', icon: Clock },
+  '已通过': { color: 'bg-emerald-50 text-emerald-700', icon: CheckCircle },
+  '已驳回': { color: 'bg-slate-100 text-slate-500', icon: Ban },
+};
+
+const REVIEW_TYPE: Record<ReviewType, { label: string; color: string; icon: React.ElementType }> = {
+  register: { label: '用户注册', color: 'bg-blue-50 text-blue-700', icon: User },
+  demand: { label: '需求填报', color: 'bg-violet-50 text-violet-700', icon: Send },
+  supply: { label: '资源供给', color: 'bg-emerald-50 text-emerald-700', icon: Boxes },
+};
+
 interface WorkspacePageProps {
   companyName: string;
   searchHistory?: string[];
   initialTab?: TabId;
 }
 
-type TabId = 'demand_pool' | 'profile' | 'requirement' | 'resource_supply' | 'history';
+type TabId = 'profile' | 'requirement' | 'resource_supply' | 'publish_history' | 'review' | 'history';
 
 function AddModal({ open, title, fields, onSave, onClose }: {
   open: boolean; title: string;
@@ -82,8 +132,39 @@ function AddModal({ open, title, fields, onSave, onClose }: {
   );
 }
 
+function DetailDrawer({ title, onClose, children, footer }: {
+  title: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  return (
+    <div className="fixed inset-0 z-50">
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col drawer-slide-in">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 shrink-0">
+          <h3 className="text-base font-black text-slate-900">{title}</h3>
+          <button onClick={onClose} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
+            <X className="w-5 h-5 text-slate-500" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">{children}</div>
+        {footer && <div className="px-6 py-4 border-t border-slate-100 shrink-0 flex items-center justify-end gap-2">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+function MetaBadge({ icon: Icon, color, children }: { icon: React.ElementType; color: string; children: React.ReactNode }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold ${color}`}>
+      <Icon className="w-3 h-3" />{children}
+    </span>
+  );
+}
+
 export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'profile' }: WorkspacePageProps) {
-  const [activeTab, setActiveTab] = useState<TabId>('demand_pool');
+  const [activeTab, setActiveTab] = useState<TabId>('profile');
   const [isEditing, setIsEditing] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -94,6 +175,7 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
 
   // Basic info
   const [basicInfo, setBasicInfo] = useState({
+    companyFullName: companyName,
     contactPerson: '王科技', contactPhone: '13858000888',
     contactEmail: 'venus@venusmedtech.com', address: '浙江省杭州市滨江区江陵路88号2幢3楼311室'
   });
@@ -116,6 +198,57 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   ]);
   const [modal, setModal] = useState<{ type: 'product' | 'honor' | 'patent' | 'copyright' } | null>(null);
 
+  // 发布记录
+  const [publishRecords, setPublishRecords] = useState<PublishRecord[]>([
+    { id: 'FB20260805001', type: 'demand', title: '三层复合小口径血管支架及其制备技术', date: '2026-08-05', status: '发布中', details: [
+      { label: '需求方向', value: '三层复合小口径血管支架及其制备技术' },
+      { label: '具体技术痛点', value: '瓣叶材料长期抗钙化与耐久性不足' },
+      { label: '期望成果形式', value: '联合研发、技术转让' },
+      { label: '所需人才/团队类型', value: '高分子材料方向博士团队' },
+      { label: '联系人', value: '王科技' },
+    ]},
+    { id: 'FB20260721002', type: 'supply', title: '介入瓣膜材料与输送系统技术服务', date: '2026-07-21', status: '审核中', details: [
+      { label: '行业/领域', value: '生物医药、新材料' },
+      { label: '技术能力', value: '瓣膜预制、压缩装置、锁合机构' },
+      { label: '提供的产品/服务', value: '经导管瓣膜系统技术方案' },
+    ]},
+    { id: 'FB20260630003', type: 'demand', title: '高导热陶瓷基板产业化工艺专家', date: '2026-06-30', status: '已撤销', details: [
+      { label: '需求方向', value: '高导热陶瓷基板产业化工艺专家' },
+      { label: '所需人才/团队类型', value: '陶瓷材料方向专家' },
+    ]},
+  ]);
+  const [openDrawer, setOpenDrawer] = useState<{ kind: 'publish'; record: PublishRecord } | { kind: 'review'; record: ReviewItem } | null>(null);
+
+  // 审核管理
+  const [reviewItems, setReviewItems] = useState<ReviewItem[]>([
+    { id: 'SH20260817001', type: 'register', title: '杭州新锐医疗器械有限公司 — 企业注册申请', time: '2026-08-17 09:24', status: '待审核', details: [
+      { label: '企业名称', value: '杭州新锐医疗器械有限公司' },
+      { label: '统一社会信用代码', value: '91330100MA2XXXXXX' },
+      { label: '联系人', value: '陈经理' },
+      { label: '联系电话', value: '13957120001' },
+      { label: '联系邮箱', value: 'contact@xinruimed.com' },
+      { label: '企业地址', value: '浙江省杭州市余杭区未来科技城' },
+    ]},
+    { id: 'SH20260817002', type: 'demand', title: '可降解镁合金支架表面改性工艺', time: '2026-08-17 10:05', status: '待审核', details: [
+      { label: '需求方向', value: '可降解镁合金支架表面改性工艺' },
+      { label: '具体技术痛点', value: '镁合金降解速率与耐蚀性难以平衡' },
+      { label: '期望成果形式', value: '联合研发、样品/样机' },
+      { label: '联系人', value: '李工' },
+      { label: '联系电话', value: '13858000123' },
+    ]},
+    { id: 'SH20260816003', type: 'supply', title: '医用高分子材料合成与加工服务', time: '2026-08-16 16:40', status: '待审核', details: [
+      { label: '行业/领域', value: '生物医药、新材料' },
+      { label: '技术能力', value: '医用级聚氨酯、聚乳酸合成与成型' },
+      { label: '提供的产品/服务', value: '定制化医用材料合成与加工' },
+      { label: '团队介绍', value: '10 人材料学研发团队，博士 3 人' },
+    ]},
+    { id: 'SH20260815004', type: 'register', title: '苏州康合生物科技有限公司 — 企业注册申请', time: '2026-08-15 11:12', status: '已通过', details: [
+      { label: '企业名称', value: '苏州康合生物科技有限公司' },
+      { label: '联系人', value: '赵总' },
+      { label: '联系电话', value: '13512340002' },
+    ]},
+  ]);
+
   // Requirements
   const [reqForm, setReqForm] = useState({
     direction: '', painPoints: '', expectedOutcome: [] as string[],
@@ -123,8 +256,6 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
     contactPerson: '', contactPhone: '',
   });
   const [reqSubmitted, setReqSubmitted] = useState(false);
-  const [showAchievementPanel, setShowAchievementPanel] = useState(false);
-  const [expandedDemand, setExpandedDemand] = useState<string | null>(null);
 
   // 资源供给 —— 表单
   const [resourceForm, setResourceForm] = useState({
@@ -157,6 +288,17 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   const handleResourceSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (resourceForm.industries.length === 0) return;
+    setPublishRecords(prev => [{
+      id: `FB${Date.now()}`, type: 'supply',
+      title: resourceForm.techAbility.trim() || resourceForm.products.trim() || resourceForm.industries.join('、'),
+      date: formatDate(new Date()), status: '审核中',
+      details: [
+        { label: '行业/领域', value: resourceForm.industries.join('、') },
+        { label: '技术能力', value: resourceForm.techAbility || '—' },
+        { label: '提供的产品/服务', value: resourceForm.products || '—' },
+        { label: '团队介绍', value: resourceForm.teamIntro || '—' },
+      ],
+    }, ...prev]);
     setResourceSubmitted(true);
     setTimeout(() => {
       setResourceForm({ industries: [], techAbility: '', products: '', teamIntro: '' });
@@ -165,9 +307,28 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   };
 
   const handleSave = () => { setIsEditing(false); setSaved(true); setTimeout(() => setSaved(false), 2000); };
+  const revokeRecord = (id: string) => {
+    setPublishRecords(prev => prev.map(r => r.id === id ? { ...r, status: '已撤销' } : r));
+  };
+  const decideReview = (id: string, decision: '已通过' | '已驳回') => {
+    setReviewItems(prev => prev.map(r => r.id === id ? { ...r, status: decision } : r));
+  };
   const handleRequirementSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reqForm.direction.trim() || !reqForm.contactPerson.trim() || !reqForm.contactPhone.trim()) return;
+    setPublishRecords(prev => [{
+      id: `FB${Date.now()}`, type: 'demand', title: reqForm.direction.trim(), date: formatDate(new Date()), status: '审核中',
+      details: [
+        { label: '需求方向', value: reqForm.direction },
+        { label: '具体技术痛点', value: reqForm.painPoints || '—' },
+        { label: '期望成果形式', value: reqForm.expectedOutcome.join('、') || '—' },
+        { label: '所需人才/团队类型', value: reqForm.talentNeeded || '—' },
+        { label: '已有基础', value: reqForm.existingBasis || '—' },
+        { label: '希望对接的机构类型', value: reqForm.targetInstitution.join('、') || '—' },
+        { label: '联系人', value: reqForm.contactPerson },
+        { label: '联系电话', value: reqForm.contactPhone },
+      ],
+    }, ...prev]);
     setReqSubmitted(true);
     setTimeout(() => {
       setReqForm({ direction: '', painPoints: '', expectedOutcome: [], talentNeeded: '', existingBasis: '', targetInstitution: [], contactPerson: '', contactPhone: '' });
@@ -195,53 +356,24 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
   };
 
   const tabs: { id: TabId; label: string; icon: React.ElementType }[] = [
-    { id: 'demand_pool', label: '需求池', icon: Sparkles },
     { id: 'profile', label: '修改企业资料', icon: Edit3 },
     { id: 'requirement', label: '需求填报', icon: Send },
     { id: 'resource_supply', label: '资源供给', icon: Boxes },
+    { id: 'publish_history', label: '发布记录', icon: History },
+    { id: 'review', label: '审核管理', icon: ClipboardCheck },
     { id: 'history', label: '搜索记录', icon: Clock },
-  ];
-
-  const DEMAND_NODES = ['需求提交', '受理', '分配', '处理', '沟通确认', '完成'];
-
-  // Segment color palette: 6 nodes → 5 segments
-  const SEGMENT_COLORS = ['#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981'];
-  // Node colors: 6 nodes
-  const NODE_COLORS = ['#3B82F6', '#6366F1', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981'];
-
-  const demands = [
-    { id: 'HJ201606110021', subject: '三层复合小口径血管支架及其制备技术', typeLabel: '找技术', statusLabel: '已分配', date: '2026-06-11', deadline: '⚠ 剩余23h', urgent: false, activeNode: 4, typeColor: 'bg-emerald-50 text-emerald-700', statusColor: 'bg-blue-50 text-blue-700', hasAchievement: true, feedback: '' },
-    { id: 'HJ201606120001', subject: '高导热陶瓷基板产业化工艺专家', typeLabel: '找人才', statusLabel: '处理中', date: '2026-06-12', deadline: '⚠ 剩余8h', urgent: true, activeNode: 3, typeColor: 'bg-violet-50 text-violet-700', statusColor: 'bg-amber-50 text-amber-700', hasAchievement: false, feedback: '已指定专属顾问，24小时内与您联系' },
   ];
 
   return (
     <>
       <style>{`
-        @keyframes ripple-ring {
-          0% { transform: scale(1); opacity: 0.7; }
-          100% { transform: scale(2.5); opacity: 0; }
+        @keyframes drawer-slide-in {
+          from { transform: translateX(100%); }
+          to { transform: translateX(0); }
         }
-        .ripple-node {
-          position: relative;
-        }
-        .ripple-node::before {
-          content: '';
-          position: absolute;
-          inset: -2px;
-          border-radius: 9999px;
-          border: 2px solid currentColor;
-          animation: ripple-ring 1.8s ease-out infinite;
-        }
-        .ripple-node::after {
-          content: '';
-          position: absolute;
-          inset: -2px;
-          border-radius: 9999px;
-          border: 2px solid currentColor;
-          animation: ripple-ring 1.8s ease-out 0.6s infinite;
-        }
+        .drawer-slide-in { animation: drawer-slide-in 0.25s ease-out; }
       `}</style>
-    <div className="w-full max-w-5xl mx-auto p-6 space-y-6 bg-slate-50/30">
+      <div className="w-full max-w-5xl mx-auto p-6 space-y-6 bg-slate-50/30">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">用户工作台</h1>
@@ -269,174 +401,6 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
 
         {/* Tab content */}
         <div className="p-6">
-          {/* Tab: Demand Pool */}
-          {activeTab === 'demand_pool' && (
-            <div className="space-y-4">
-              {/* 为您推荐 */}
-              <div className="bg-slate-50 border border-slate-200 px-6 py-5">
-                <h3 className="text-sm font-black text-slate-800 mb-1">为您推荐</h3>
-                <p className="text-xs text-slate-400 mb-4">根据您的历史搜索，自动为您推荐：</p>
-                <div className="space-y-3">
-                  {/* 成果推荐 */}
-                  <div className="bg-white border border-slate-200 px-5 py-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">原创新型抗钙化耐久性介入主动脉瓣膜研发</p>
-                        <div className="flex items-center gap-x-3 mt-2">
-                          <span className="text-xs text-slate-500">标签：<span className="font-semibold text-slate-700">瓣膜材料 生物医药</span></span>
-                          <span className="text-xs text-slate-500">推送时间：<span className="font-semibold text-slate-700">2026-06-12</span></span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 ml-4">
-                        <button className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer transition-colors whitespace-nowrap">感兴趣 联系客服</button>
-                        <button className="px-3 py-1.5 border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 cursor-pointer transition-colors whitespace-nowrap">不感兴趣</button>
-                      </div>
-                    </div>
-                  </div>
-                  {/* 专家推荐 */}
-                  <div className="bg-white border border-slate-200 px-5 py-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-bold text-slate-800">章XX</p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                          <span className="text-xs text-slate-500">机构：<span className="font-semibold text-slate-700">XX医院</span></span>
-                          <span className="text-xs text-slate-500">研究成果：<span className="font-semibold text-slate-700">人工心脏瓣膜的临床应用与改进、无源植介入器械微创化技术革新</span></span>
-                        </div>
-                        <div className="flex items-center gap-x-3 mt-1.5">
-                          <span className="text-xs text-slate-500">标签：<span className="font-semibold text-slate-700">瓣膜材料 生物医药</span></span>
-                          <span className="text-xs text-slate-500">推送时间：<span className="font-semibold text-slate-700">2026-06-13</span></span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 ml-4">
-                        <button className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer transition-colors whitespace-nowrap">感兴趣 联系客服</button>
-                        <button className="px-3 py-1.5 border border-slate-200 text-slate-500 text-xs font-bold hover:bg-slate-50 cursor-pointer transition-colors whitespace-nowrap">不感兴趣</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="border border-slate-200">
-                <table className="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-slate-50/70 border-b border-slate-200">
-                      {['需求编号', '内容/方向', '类型', '当前状态', '发起时间', '处理时限'].map(h => (
-                        <th key={h} className="py-3 px-4 font-bold text-slate-500">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {demands.map((d, i) => (
-                      <React.Fragment key={i}>
-                        <tr onClick={() => setExpandedDemand(expandedDemand === d.id ? null : d.id)}
-                          className={`border-b border-slate-200 hover:bg-slate-50/50 cursor-pointer ${expandedDemand === d.id ? 'bg-blue-50/30' : (i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30')}`}>
-                          <td className="py-3 px-4 font-mono text-slate-600 font-semibold">{d.id}</td>
-                          <td className="py-3 px-4 font-semibold text-slate-800 max-w-xs truncate">{d.subject}</td>
-                          <td className="py-3 px-4 text-slate-800">{d.typeLabel}</td>
-                          <td className="py-3 px-4 text-slate-800">{d.statusLabel}</td>
-                          <td className="py-3 px-4 text-slate-500">{d.date}</td>
-                          <td className="py-3 px-4">
-                            <span className={`text-xs font-bold ${d.urgent ? 'text-red-500' : 'text-amber-500'}`}>{d.deadline}</span>
-                          </td>
-                        </tr>
-                        {expandedDemand === d.id && (
-                          <tr key={d.id + '-detail'}>
-                            <td colSpan={6} className="p-0">
-                              <div className="bg-white border-t-2 border-[#0052D9]/10">
-                                <div className="px-8 py-6 space-y-6">
-                                  <div>
-                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">内容摘要</p>
-                                    <p className="text-base font-black text-slate-800 leading-snug">{d.subject}</p>
-                                  </div>
-                                  <hr className="border-slate-100" />
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs font-bold text-slate-500">类型</span>
-                                      <span className={`px-3 py-1 rounded-lg text-xs font-bold ${d.typeColor}`}>{d.typeLabel}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs font-bold text-slate-500">状态</span>
-                                      <span className={`px-3 py-1 rounded-lg text-xs font-bold ${d.statusColor}`}>{d.statusLabel}</span>
-                                    </div>
-                                  </div>
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs font-bold text-slate-500">发起时间</span>
-                                      <span className="text-xs font-semibold text-slate-700">{d.date}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <span className="text-xs font-bold text-slate-500">处理时限</span>
-                                      <span className={`text-xs font-bold ${d.urgent ? 'text-red-500' : 'text-amber-500'}`}>{d.deadline}</span>
-                                    </div>
-                                  </div>
-                                  <hr className="border-slate-100" />
-                                  <div>
-                                    <p className="text-sm font-bold text-slate-700 mb-4">流程进度</p>
-                                    <div className="flex items-start mb-1.5">
-                                      {DEMAND_NODES.map((node, j) => (
-                                        <span key={j} className="flex-1 text-center text-sm font-bold" style={{ color: j <= d.activeNode ? NODE_COLORS[j] : '#9CA3AF' }}>{node}</span>
-                                      ))}
-                                    </div>
-                                    <div className="flex items-center px-1">
-                                      {DEMAND_NODES.map((_, j) => (
-                                        <React.Fragment key={j}>
-                                          <div className="relative flex items-center justify-center shrink-0" style={{ width: 20, height: 20 }}>
-                                            {j <= d.activeNode ? (
-                                              <div className={`relative flex items-center justify-center ${j === d.activeNode ? 'ripple-node' : ''}`}
-                                                style={{ color: NODE_COLORS[d.activeNode] } as React.CSSProperties}>
-                                                <div className="rounded-full z-10" style={{ width: j === d.activeNode ? 14 : 12, height: j === d.activeNode ? 14 : 12, backgroundColor: NODE_COLORS[j] }} />
-                                              </div>
-                                            ) : (<div className="w-2.5 h-2.5 rounded-full bg-slate-200" />)}
-                                          </div>
-                                          {j < 5 && (
-                                            <div className="flex-1 h-2 rounded-full mx-0.5" style={{ backgroundColor: j < d.activeNode ? SEGMENT_COLORS[j] : '#E5E7EB' }} />
-                                          )}
-                                        </React.Fragment>
-                                      ))}
-                                    </div>
-                                  </div>
-                                  <hr className="border-slate-100" />
-                                  {d.hasAchievement ? (
-                                    <div>
-                                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">匹配信息</p>
-                                      <button onClick={() => setShowAchievementPanel(true)}
-                                        className="w-full text-left p-4 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors group">
-                                        <div className="flex items-center justify-between">
-                                          <span className="text-sm font-bold text-blue-800">查看推荐成果与备选方案</span>
-                                          <span className="text-xs text-blue-500 group-hover:text-blue-700 transition-colors">展开详情 →</span>
-                                        </div>
-                                        <p className="text-xs text-blue-600 mt-1">已匹配 1 项推荐成果，3 项备选方案</p>
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <div>
-                                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">最新反馈</p>
-                                      <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                                        <p className="text-sm text-amber-800">{d.feedback}</p>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="px-8 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
-                                  <button className="flex items-center gap-1.5 px-4 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-400 cursor-pointer transition-colors bg-white">
-                                    <Upload className="w-4 h-4" />补充资料
-                                  </button>
-                                  <button className="flex items-center gap-1.5 px-4 py-2.5 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 cursor-pointer transition-colors">
-                                    <MessageCircle className="w-4 h-4" />联系客服
-                                  </button>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
           {/* Tab: Profile */}
           {activeTab === 'profile' && (
             <div className="space-y-5">
@@ -456,7 +420,8 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
               {/* Basic fields */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {([
-                  { label: '联系人', key: 'contactPerson' as const, icon: Building2 },
+                  { label: '公司名称（全称）', key: 'companyFullName' as const, icon: Building2 },
+                  { label: '联系人', key: 'contactPerson' as const, icon: User },
                   { label: '联系电话', key: 'contactPhone' as const, icon: Phone },
                   { label: '联系邮箱', key: 'contactEmail' as const, icon: Mail },
                   { label: '企业地址', key: 'address' as const, icon: MapPin },
@@ -671,6 +636,129 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
             )
           )}
 
+          {/* Tab: 发布记录 */}
+          {activeTab === 'publish_history' && (
+            <div className="space-y-4">
+              <div className="border border-slate-200">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50/70 border-b border-slate-200">
+                      {['标题', '类型', '状态', '发布日期', '操作'].map(h => (
+                        <th key={h} className="py-3 px-4 font-bold text-slate-500">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {publishRecords.length === 0 ? (
+                      <tr><td colSpan={5} className="py-12 text-center text-slate-400 text-xs">暂无发布记录</td></tr>
+                    ) : publishRecords.map((r, i) => {
+                      const StatusIcon = PUBLISH_STATUS[r.status].icon;
+                      const TypeIcon = r.type === 'demand' ? Send : Boxes;
+                      const typeMeta = r.type === 'demand'
+                        ? { label: '需求填报', color: 'bg-blue-50 text-blue-700' }
+                        : { label: '资源供给', color: 'bg-violet-50 text-violet-700' };
+                      return (
+                        <tr key={r.id} onClick={() => setOpenDrawer({ kind: 'publish', record: r })}
+                          className={`border-b border-slate-200 hover:bg-slate-50/50 cursor-pointer ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-slate-800 max-w-xs truncate">{r.title}</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${typeMeta.color}`}>
+                              <TypeIcon className="w-3 h-3" />{typeMeta.label}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold ${PUBLISH_STATUS[r.status].color}`}>
+                              <StatusIcon className="w-3 h-3" />{r.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-slate-500 font-mono">{r.date}</td>
+                          <td className="py-3 px-4">
+                            {r.status !== '已撤销' ? (
+                              <button onClick={(e) => { e.stopPropagation(); revokeRecord(r.id); }}
+                                className="px-3 py-1.5 border border-slate-200 text-slate-500 text-[11px] font-semibold rounded-lg hover:text-red-500 hover:border-red-300 cursor-pointer transition-colors">
+                                撤销
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-slate-300">已撤销</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Tab: 审核管理 */}
+          {activeTab === 'review' && (
+            <div className="space-y-4">
+              <div className="border border-slate-200">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-slate-50/70 border-b border-slate-200">
+                      {['提交时间', '类型', '内容', '状态', '操作'].map(h => (
+                        <th key={h} className="py-3 px-4 font-bold text-slate-500">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reviewItems.length === 0 ? (
+                      <tr><td colSpan={5} className="py-12 text-center text-slate-400 text-xs">暂无待审核内容</td></tr>
+                    ) : reviewItems.map((r, i) => {
+                      const StatusIcon = REVIEW_STATUS[r.status].icon;
+                      const TypeIcon = REVIEW_TYPE[r.type].icon;
+                      return (
+                        <tr key={r.id} onClick={() => setOpenDrawer({ kind: 'review', record: r })}
+                          className={`border-b border-slate-200 hover:bg-slate-50/50 cursor-pointer ${i % 2 === 0 ? 'bg-white' : 'bg-slate-50/30'}`}>
+                          <td className="py-3 px-4 text-slate-500 font-mono whitespace-nowrap">{r.time}</td>
+                          <td className="py-3 px-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold ${REVIEW_TYPE[r.type].color}`}>
+                              <TypeIcon className="w-3 h-3" />{REVIEW_TYPE[r.type].label}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-slate-800 max-w-xs truncate">{r.title}</span>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold ${REVIEW_STATUS[r.status].color}`}>
+                              <StatusIcon className="w-3 h-3" />{r.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            {r.status === '待审核' ? (
+                              <div className="flex items-center gap-2">
+                                <button onClick={(e) => { e.stopPropagation(); decideReview(r.id, '已通过'); }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg cursor-pointer transition-colors">
+                                  <Check className="w-3 h-3" />通过
+                                </button>
+                                <button onClick={(e) => { e.stopPropagation(); decideReview(r.id, '已驳回'); }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-200 text-slate-500 hover:text-red-500 hover:border-red-300 text-[11px] font-semibold rounded-lg cursor-pointer transition-colors">
+                                  <X className="w-3 h-3" />不通过
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-[11px] text-slate-300">已处理</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {/* Tab: History */}
           {activeTab === 'history' && (
             <div className="space-y-6">
@@ -720,68 +808,80 @@ export function WorkspacePage({ companyName, searchHistory = [], initialTab = 'p
       <AddModal open={modal?.type === 'copyright'} title="添加软件著作权"
         fields={[{ label: '登记号', key: 'number', placeholder: '如：2024SR0999964' }, { label: '软件名称', key: 'name', placeholder: '软件名称' }, { label: '登记日期', key: 'date', placeholder: '如：2024-07-15' }]}
         onSave={data => addItem('copyright', data)} onClose={() => setModal(null)} />
+    </div>
 
-      {/* 成果匹配弹窗 */}
-      {showAchievementPanel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40">
-          <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-white shadow-2xl border border-slate-200">
-            <div className="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between z-10">
-              <h3 className="text-base font-black text-slate-900">成果匹配详情</h3>
-              <button onClick={() => setShowAchievementPanel(false)} className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer">
-                <X className="w-5 h-5 text-slate-500" />
-              </button>
+      {/* 发布记录详情抽屉 */}
+      {openDrawer?.kind === 'publish' && (
+        <DetailDrawer title="发布详情" onClose={() => setOpenDrawer(null)}
+          footer={openDrawer.record.status !== '已撤销' ? (
+            <button onClick={() => { revokeRecord(openDrawer.record.id); setOpenDrawer(null); }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-500 hover:text-red-500 hover:border-red-300 text-xs font-semibold rounded-lg cursor-pointer transition-colors">
+              撤销发布
+            </button>
+          ) : undefined}>
+          <div className="space-y-4">
+            <h4 className="text-base font-black text-slate-900 leading-snug">{openDrawer.record.title}</h4>
+            <div className="flex flex-wrap items-center gap-2">
+              <MetaBadge icon={openDrawer.record.type === 'demand' ? Send : Boxes}
+                color={openDrawer.record.type === 'demand' ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700'}>
+                {openDrawer.record.type === 'demand' ? '需求填报' : '资源供给'}
+              </MetaBadge>
+              <MetaBadge icon={PUBLISH_STATUS[openDrawer.record.status].icon} color={PUBLISH_STATUS[openDrawer.record.status].color}>
+                {openDrawer.record.status}
+              </MetaBadge>
+              <span className="text-xs text-slate-500 font-mono">{openDrawer.record.date}</span>
             </div>
-            <div className="p-6 space-y-6">
-              <div>
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">需求方向</h4>
-                <p className="text-base font-black text-slate-800">三层复合小口径血管支架及其制备技术</p>
-              </div>
-              <hr className="border-slate-100" />
-              <div>
-                <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
-                  <span className="w-1 h-4 bg-amber-500 rounded-full inline-block" />成果推荐
-                </h4>
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                  <p className="text-sm font-bold text-slate-800">原创新型抗钙化耐久性介入主动脉瓣膜研发</p>
-                  <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
-                    <span>南开大学</span>
-                    <span>|</span>
-                    <span>项目负责人：冷希岗、王志红</span>
-                    <span>|</span>
-                    <span>联系方式：135XXXXXXXX</span>
-                  </div>
+            <hr className="border-slate-100" />
+            <div className="space-y-3">
+              {openDrawer.record.details.map(d => (
+                <div key={d.label} className="space-y-1">
+                  <p className="text-[11px] font-bold text-slate-400">{d.label}</p>
+                  <p className="text-xs font-medium text-slate-700 leading-relaxed whitespace-pre-wrap">{d.value || '—'}</p>
                 </div>
-              </div>
-              <div>
-                <h4 className="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
-                  <span className="w-1 h-4 bg-slate-400 rounded-full inline-block" />成果备选
-                </h4>
-                <div className="space-y-2">
-                  {[
-                    { name: '主动脉瓣置换的多元辅助诊疗方案', inst: '北京工业大学', phone: '136XXXXXXXX' },
-                    { name: '组织工程异种无支架生物瓣的研制及实验研究', inst: '同济大学', phone: '138XXXXXXXX' },
-                    { name: '聚合物纤维骨架增强型体内工程化血管', inst: '南开大学', contact: '孔德领、王恺', phone: '139XXXXXXXX' },
-                  ].map((alt, i) => (
-                    <div key={i} className="bg-white border border-slate-200 rounded-lg p-4">
-                      <p className="text-sm font-bold text-slate-800">{alt.name}</p>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-slate-500">
-                        <span>{alt.inst}</span>
-                        {alt.contact && <><span>|</span><span>{alt.contact}</span></>}
-                        <span>|</span>
-                        <span>{alt.phone}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="flex justify-end pt-2 border-t border-slate-100">
-                <button onClick={() => setShowAchievementPanel(false)} className="px-4 py-2 bg-[#0052D9] hover:bg-[#0042A9] text-white text-xs font-bold rounded-lg cursor-pointer transition-colors">关闭</button>
-              </div>
+              ))}
             </div>
           </div>
-        </div>
+        </DetailDrawer>
       )}
-    </div>
+
+      {/* 审核详情抽屉 */}
+      {openDrawer?.kind === 'review' && (
+        <DetailDrawer title="审核详情" onClose={() => setOpenDrawer(null)}
+          footer={openDrawer.record.status === '待审核' ? (
+            <div className="flex items-center gap-2">
+              <button onClick={() => { decideReview(openDrawer.record.id, '已驳回'); setOpenDrawer(null); }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-200 text-slate-500 hover:text-red-500 hover:border-red-300 text-xs font-semibold rounded-lg cursor-pointer transition-colors">
+                <X className="w-3.5 h-3.5" />不通过
+              </button>
+              <button onClick={() => { decideReview(openDrawer.record.id, '已通过'); setOpenDrawer(null); }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg cursor-pointer transition-colors">
+                <Check className="w-3.5 h-3.5" />通过
+              </button>
+            </div>
+          ) : undefined}>
+          <div className="space-y-4">
+            <h4 className="text-base font-black text-slate-900 leading-snug">{openDrawer.record.title}</h4>
+            <div className="flex flex-wrap items-center gap-2">
+              <MetaBadge icon={REVIEW_TYPE[openDrawer.record.type].icon} color={REVIEW_TYPE[openDrawer.record.type].color}>
+                {REVIEW_TYPE[openDrawer.record.type].label}
+              </MetaBadge>
+              <MetaBadge icon={REVIEW_STATUS[openDrawer.record.status].icon} color={REVIEW_STATUS[openDrawer.record.status].color}>
+                {openDrawer.record.status}
+              </MetaBadge>
+              <span className="text-xs text-slate-500 font-mono">{openDrawer.record.time}</span>
+            </div>
+            <hr className="border-slate-100" />
+            <div className="space-y-3">
+              {openDrawer.record.details.map(d => (
+                <div key={d.label} className="space-y-1">
+                  <p className="text-[11px] font-bold text-slate-400">{d.label}</p>
+                  <p className="text-xs font-medium text-slate-700 leading-relaxed whitespace-pre-wrap">{d.value || '—'}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </DetailDrawer>
+      )}
     </>
   );
 }

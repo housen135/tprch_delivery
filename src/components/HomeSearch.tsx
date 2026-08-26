@@ -50,8 +50,8 @@ export function HomeSearch({
   const categories = [
     { id: 'enterprise' as PlatformCategory, label: '企业洞察', icon: Building, placeholder: '输入企业名称，如：杭州启明医疗器械股份有限公司...' },
     { id: 'technology' as PlatformCategory, label: '技术探索', icon: Wrench, placeholder: '请简要说明您当前遇到的技术需求或希望突破的创新方向...' },
-    { id: 'talent' as PlatformCategory, label: '人才智库', icon: UserCheck, placeholder: '请描述您当前面临的技术难题或希望突破的创新方向...' },
-    { id: 'institution' as PlatformCategory, label: '机构导航', icon: Compass, placeholder: '输输入您的技术创新领域方向...' },
+    { id: 'talent' as PlatformCategory, label: '人才智库', icon: UserCheck, placeholder: '请输入您要查询的人才、专家名字' },
+    { id: 'institution' as PlatformCategory, label: '机构导航', icon: Compass, placeholder: '请输入您要查询的研究机构、学校名称' },
     { id: 'demand' as PlatformCategory, label: '需求分析', icon: ClipboardList, placeholder: '请输入您的需求或上传相关资料' },
   ];
 

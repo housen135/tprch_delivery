@@ -58,7 +58,7 @@ export function Header({ currentPage, setCurrentPage, loggedInCompany, onLogout,
           <Flame className="w-4 h-4" />
         </div>
         <span className="text-base font-black text-[#1A1A1A] tracking-tight whitespace-nowrap">
-          嘉兴经济技术开发区两新融合赋能平台
+          嘉兴高新区两新融合赋能平台
         </span>
       </div>
 
