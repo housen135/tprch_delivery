@@ -81,6 +81,21 @@ export function TalentMatchPage({ keyword, onBack, onSelectExpert }: TalentMatch
                 </span>
               </div>
 
+              {/* 荣誉与人才称号标签 */}
+              {exp.tags && exp.tags.length > 0 && (
+                <div className="flex items-center gap-1.5 mt-2 flex-wrap">
+                  {exp.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="inline-flex items-center gap-1 text-[10px] font-medium text-[#7A5C10] bg-[#FBF3DD] border border-[#F0DFAF] rounded px-1.5 py-0.5"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-[#D9A520] shrink-0" />
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {/* 所属机构 */}
               <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-600">
                 <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -88,7 +103,7 @@ export function TalentMatchPage({ keyword, onBack, onSelectExpert }: TalentMatch
               </div>
 
               {/* 专家简介 */}
-              <p className="text-xs text-slate-500 leading-relaxed mt-2 line-clamp-2">
+              <p className="text-xs text-slate-500 leading-relaxed mt-2 line-clamp-1">
                 {highlight(exp.desc, keyword)}
               </p>
             </div>
