@@ -83,14 +83,14 @@ const ACHIEVEMENT_LIBRARY: ThinkAchievement[] = [
 ];
 
 /* 人才库 —— 示例数据 */
-interface ThinkExpert {
+export interface ThinkExpert {
   name: string;
   desc: string;
   institution: string;
   title: string;
 }
 
-const EXPERT_LIBRARY: ThinkExpert[] = [
+export const EXPERT_LIBRARY: ThinkExpert[] = [
   { name: '孙志锋', desc: '个人简介孙志锋，男，1964年1月出生于浙江慈溪…', institution: '浙江大学', title: '教授' },
   { name: '苏为科', desc: '苏为科，浙江临安於潜人，教授、博士、博士生…', institution: '浙江工业大学', title: '教授' },
   { name: '杨辉', desc: '杨辉教授、博导，1962年8月，浙江苍南人，中共…', institution: '浙江大学', title: '教授' },
@@ -104,14 +104,14 @@ const EXPERT_LIBRARY: ThinkExpert[] = [
 ];
 
 /* 机构库 —— 示例数据 */
-interface ThinkInstitution {
+export interface ThinkInstitution {
   name: string;
   desc: string;
   types: string;
   address: string;
 }
 
-const INSTITUTION_LIBRARY: ThinkInstitution[] = [
+export const INSTITUTION_LIBRARY: ThinkInstitution[] = [
   { name: '之江实验室', desc: '之江实验室是浙江省人民政府主导举办、浙江…', types: '省实验室；新型研…', address: '浙江省杭州市余杭区文一西…' },
   { name: '良渚实验室', desc: '良渚实验室（系统医学与精准诊治浙江省实验…', types: '省实验室,新型研发…', address: '浙江省杭州市余杭区文一西…' },
   { name: '西湖实验室', desc: '西湖实验室（生命科学和生物医学浙江省实验…', types: '省实验室,新型研发…', address: '浙江省杭州市西湖区云栖小…' },

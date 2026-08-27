@@ -13,6 +13,7 @@ import { LocalDashboard } from './components/LocalDashboard';
 import { EnterprisePage } from './components/EnterprisePage';
 import { EnterpriseMatchPage } from './components/EnterpriseMatchPage';
 import { DemandMatchPage } from './components/DemandMatchPage';
+import { TalentMatchPage } from './components/TalentMatchPage';
 import { ThinkTankPage } from './components/ThinkTankPage';
 import { TechnologyPage } from './components/TechnologyPage';
 import { TechAchievementPage } from './components/TechAchievementPage';
@@ -20,6 +21,7 @@ import { DualDemandPage } from './components/DualDemandPage';
 import { TalentPage } from './components/TalentPage';
 import { TalentExpertPage } from './components/TalentExpertPage';
 import { InstitutionPage } from './components/InstitutionPage';
+import { InstitutionMatchPage } from './components/InstitutionMatchPage';
 import { WorkspacePage } from './components/WorkspacePage';
 import { AuthModals, EnterpriseCertification } from './components/AuthModals';
 import { PageID, PlatformCategory, INITIAL_HISTORY } from './types';
@@ -31,6 +33,8 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<PlatformCategory>('enterprise');
   const [searchKeyword, setSearchKeyword] = useState('高分子瓣叶材料在经导管介入环境下的多模态力学耦合失效机制建模与寿命预测');
   const [enterpriseMatchKeyword, setEnterpriseMatchKeyword] = useState('海康威视');
+  const [talentMatchKeyword, setTalentMatchKeyword] = useState('孙志锋');
+  const [institutionMatchKeyword, setInstitutionMatchKeyword] = useState('实验室');
   const [demandKeyword, setDemandKeyword] = useState('高收率四氯苯酐水洗工艺研发');
   const [workspaceTab, setWorkspaceTab] = useState<'profile' | 'requirement' | 'history'>('profile');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -72,10 +76,13 @@ export default function App() {
       // 技术探索（首页搜索）→ 独立技术成果页
       setCurrentPage('tech_achievement');
     } else if (category === 'talent') {
-      // 人才智库（首页搜索）→ 独立专家人才页
-      setCurrentPage('talent_expert');
+      // 人才智库（首页搜索）→ 先进模糊匹配页，供用户精准选择专家
+      setTalentMatchKeyword(keyword);
+      setCurrentPage('talent_match');
     } else if (category === 'institution') {
-      setCurrentPage('institution');
+      // 机构导航（首页搜索）→ 匹配页，列出全部机构
+      setInstitutionMatchKeyword(keyword);
+      setCurrentPage('institution_match');
     } else if (category === 'demand') {
       // 需求分析：落地到独立的需求匹配页
       setDemandKeyword(keyword);
@@ -176,10 +183,26 @@ export default function App() {
             onBack={() => setCurrentPage('search')}
           />
         );
+      case 'talent_match':
+        return (
+          <TalentMatchPage
+            keyword={talentMatchKeyword}
+            onBack={() => setCurrentPage('search')}
+            onSelectExpert={() => setCurrentPage('talent_expert')}
+          />
+        );
       case 'talent':
         return <TalentPage searchKeyword={searchKeyword} onBack={() => setCurrentPage('enterprise')} />;
       case 'institution':
         return <InstitutionPage onBack={() => setCurrentPage('enterprise')} />;
+      case 'institution_match':
+        return (
+          <InstitutionMatchPage
+            keyword={institutionMatchKeyword}
+            onBack={() => setCurrentPage('search')}
+            onSelectInstitution={() => setCurrentPage('institution')}
+          />
+        );
       case 'certification':
         return (
           <EnterpriseCertification
